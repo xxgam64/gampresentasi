@@ -63,6 +63,7 @@ const els = {
   error: $("error-state"),
   empty: $("empty-state"),
   emptyMessage: $("empty-message"),
+  errorMessage: $("error-message"),
   resultCount: $("result-count"),
   statSlide: $("stat-slide"),
   statMatkul: $("stat-matkul"),
@@ -396,6 +397,10 @@ async function loadAll() {
   } catch (error) {
     console.error("Gagal memuat arsip", error);
     loadFailed = true;
+    if (error && error.code === "permission-denied") {
+      els.errorMessage.textContent =
+        "Arsip menolak akses baca publik, jadi materi tidak bisa ditampilkan. Materinya tidak hilang. Admin perlu membuka izin baca di aturan keamanan Firestore.";
+    }
   }
   renderMatkulNav();
   renderStats();
