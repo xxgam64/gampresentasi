@@ -1,450 +1,450 @@
 <!DOCTYPE html>
-<html lang="id" class="dark scroll-smooth">
+<html lang="id">
 <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>PRESENTASI GAM — Repositori Slide &amp; Materi Kuliah</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRESENTASI GAM, arsip slide kuliah per pertemuan</title>
+<meta name="description" content="Arsip terbuka slide dan materi kuliah PRESENTASI GAM, tersusun per mata kuliah dan pertemuan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · macrostructure: Index-First · genre: editorial
+ * theme: custom editorial arsip (paper, ink, brand gold)
+ * nav: masthead · footer: statement wordmark · enrichment: none, typography only
+ * Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+:root{
+  --paper:#F7F2E9;
+  --paper-raised:#EFE7D8;
+  --paper-deep:#E4D9C4;
+  --ink:#1C1A17;
+  --ink-2:#4A443B;
+  --ink-3:#6B6257;
+  --gold:#D4AF37;
+  --gold-ink:#7A5E14;
+  --danger:#8C2F2F;
+  --rule:#D8CDB6;
+  --rule-strong:#1C1A17;
+  --font-display:"Newsreader",Georgia,serif;
+  --font-text:"Plus Jakarta Sans",system-ui,sans-serif;
+  --radius:2px;
+  --page:min(1240px,100% - 40px);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font-text);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--gold);color:var(--ink)}
+a{color:inherit}
+button,input,select{font:inherit}
+button,a,input,select,label[for]{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--gold-ink);outline-offset:2px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{
+  position:absolute;left:16px;top:-64px;z-index:60;background:var(--ink);color:var(--paper);
+  padding:12px 18px;text-decoration:none;font-weight:600;transition:top .18s ease;
+}
+.skip-link:focus{top:12px}
+.wrap{width:var(--page);margin-inline:auto}
 
-  <!-- Typography & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400..500,0..1,0" rel="stylesheet"/>
+/* Masthead */
+.masthead{border-bottom:3px solid var(--rule-strong)}
+.masthead-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 14px}
+.wordmark{text-decoration:none;display:flex;flex-direction:column;line-height:1}
+.wordmark strong{font-family:var(--font-display);font-weight:600;font-size:30px;letter-spacing:.01em}
+.wordmark span{font-size:14px;color:var(--ink-2);margin-top:5px}
+.admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:10px 18px;border-radius:var(--radius);
+  border:1px solid var(--ink);background:transparent;color:var(--ink);
+  font-size:15px;font-weight:600;text-decoration:none;
+  transition:background-color .16s ease,color .16s ease,transform .16s ease;
+}
+.btn:hover{background:var(--paper-raised)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--ink-2);color:var(--paper)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn-gold:hover{background:var(--gold);filter:brightness(1.06)}
+.btn-quiet{border-color:transparent}
+.btn-quiet:hover{background:var(--paper-raised)}
+.btn-danger{border-color:transparent;color:var(--danger)}
+.btn-danger:hover{background:var(--paper-raised)}
+.btn svg{width:18px;height:18px;flex:none}
+[hidden]{display:none !important}
 
-  <!-- Tailwind CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-            serif: ['"Newsreader"', 'Georgia', 'serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            obsidian: {
-              950: '#060913',
-              900: '#0b1020',
-              850: '#10172d',
-              800: '#16203c',
-              700: '#222f54',
-              600: '#334474',
-            },
-            parchment: {
-              DEFAULT: '#F5EFEB',
-              dim: '#DCD4CC',
-              dark: '#1C1A17',
-            },
-            accent: {
-              DEFAULT: '#D4AF37', // Refined academic gold / brass
-              hover: '#E5BF47',
-              muted: 'rgba(212, 175, 55, 0.12)',
-            }
-          }
-        }
-      }
-    };
-  </script>
+/* Opening: the index introduces itself, search is the action */
+.opening{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;padding:56px 0 44px}
+h1{
+  font-family:var(--font-display);font-weight:500;font-style:normal;
+  font-size:clamp(44px,6.2vw,84px);line-height:1.02;letter-spacing:-.015em;
+  margin:0;overflow-wrap:anywhere;min-width:0;
+}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:34em;margin:22px 0 0}
+.search-block{margin-top:34px;max-width:620px}
+.search-block label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.search-field{display:flex;border:2px solid var(--ink);background:#FFFDF7;border-radius:var(--radius)}
+.search-field svg{width:22px;height:22px;margin:auto 0 auto 16px;flex:none;color:var(--ink-2)}
+.search-field input{
+  flex:1;min-width:0;height:58px;border:0;background:transparent;padding:0 8px 0 12px;
+  font-size:17px;color:var(--ink);cursor:text;
+}
+.search-field input::placeholder{color:var(--ink-3)}
+.search-field input:focus{outline:none}
+.search-field:focus-within{outline:3px solid var(--gold-ink);outline-offset:2px}
+.search-field kbd{
+  align-self:center;margin-right:14px;font-family:var(--font-text);font-size:13px;
+  color:var(--ink-2);border:1px solid var(--rule);border-bottom-width:2px;
+  padding:2px 7px;border-radius:var(--radius);background:var(--paper);
+}
+.archive-facts{display:flex;gap:36px;flex-wrap:wrap;margin-top:30px}
+.fact{display:flex;flex-direction:column}
+.fact b{font-family:var(--font-display);font-weight:600;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fact span{font-size:14px;color:var(--ink-2)}
 
-  <style>
-    /* Clean subtle typography and selection */
-    ::selection { background: #D4AF37; color: #060913; }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #060913; }
-    ::-webkit-scrollbar-thumb { background: #222f54; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #334474; }
+/* Pertemuan rail: the live device */
+.rail{background:var(--ink);color:var(--paper);padding:28px;align-self:start;border-radius:var(--radius)}
+.rail h2{font-family:var(--font-display);font-weight:500;font-size:28px;line-height:1.15;margin:0}
+.rail p{color:#DCD4CC;font-size:15px;margin:10px 0 20px}
+.rail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rail-grid button{
+  min-height:52px;border:1px solid #4A443B;background:transparent;color:var(--paper);
+  font-family:var(--font-display);font-size:22px;font-weight:500;border-radius:var(--radius);
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+}
+.rail-grid button:hover{border-color:var(--gold)}
+.rail-grid button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.rail .rail-clear{margin-top:16px;color:var(--paper);border-color:#4A443B;width:100%}
+.rail .rail-clear:hover{background:#2A2620}
 
-    /* Editorial subtle background texture */
-    .subtle-grid {
-      background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
-  </style>
+/* Upload panel */
+.upload{background:var(--paper-raised);border-top:3px solid var(--rule-strong);padding:32px;margin:0 0 44px;border-radius:var(--radius)}
+.upload h2{font-family:var(--font-display);font-weight:500;font-size:32px;margin:0}
+.upload .sub{color:var(--ink-2);margin:6px 0 24px}
+.upload-head{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.form-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-size:15px;font-weight:600}
+.field .hint{font-size:14px;color:var(--ink-2)}
+.field input,.field select{
+  height:52px;padding:0 14px;border:1px solid var(--ink-3);border-radius:var(--radius);
+  background:#FFFDF7;color:var(--ink);font-size:16px;width:100%;
+}
+.field input{cursor:text}
+.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-3{grid-column:span 3}.span-8{grid-column:span 8}
+.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;padding-top:6px}
+.form-error{grid-column:1/-1;color:var(--danger);font-weight:600;margin:0}
 
-  <!-- Firebase SDKs -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, orderBy, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+/* Catalog */
+.catalog-head{
+  display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  border-bottom:3px solid var(--rule-strong);padding-bottom:14px;
+}
+.catalog-head h2{font-family:var(--font-display);font-weight:500;font-size:40px;line-height:1.1;margin:0}
+.result-count{color:var(--ink-2);font-size:15px;margin:6px 0 0}
+.sort-field{display:flex;align-items:center;gap:10px}
+.sort-field label{font-size:15px;font-weight:600}
+.sort-field select{
+  height:44px;padding:0 12px;border:1px solid var(--ink-3);border-radius:var(--radius);
+  background:#FFFDF7;color:var(--ink);font-size:15px;
+}
+.matkul-nav{display:flex;flex-wrap:wrap;gap:6px 26px;padding:18px 0 6px}
+.matkul-nav button{
+  min-height:44px;padding:6px 2px;border:0;border-bottom:3px solid transparent;
+  background:transparent;color:var(--ink-2);font-size:16px;font-weight:500;
+}
+.matkul-nav button:hover{color:var(--ink)}
+.matkul-nav button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--gold)}
+.matkul-nav .count{color:var(--ink-3);font-size:14px;font-variant-numeric:tabular-nums}
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyD7DlZkw-Cq0I6Rlgpta9px4RnGSJlajhc",
-      authDomain: "presentasi-kuliahku.firebaseapp.com",
-      projectId: "presentasi-kuliahku",
-      storageBucket: "presentasi-kuliahku.firebasestorage.app",
-      messagingSenderId: "305618091828",
-      appId: "1:305618091828:web:41419009f6e00698c42f61",
-      measurementId: "G-GCV0S9BNEK"
-    };
+/* Index rows */
+.index-list{list-style:none;margin:10px 0 0;padding:0}
+.slide-row{
+  display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:28px;align-items:center;
+  padding:26px 12px;border-bottom:1px solid var(--rule); /* taste-skill-ignore: index row rule, real table convention */
+  transition:background-color .16s ease;
+}
+.slide-row:hover{background:var(--paper-raised)}
+.call-number{display:flex;flex-direction:column;line-height:1}
+.call-number b{font-family:var(--font-display);font-weight:600;font-size:56px;font-variant-numeric:tabular-nums}
+.call-number span{font-size:14px;color:var(--ink-2);margin-top:6px}
+.slide-main{min-width:0}
+.slide-matkul{font-size:15px;font-weight:700;color:var(--gold-ink);margin:0 0 4px}
+.slide-title{font-family:var(--font-display);font-weight:500;font-size:28px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.slide-title a{text-decoration:none}
+.slide-title a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:4px}
+.slide-meta{color:var(--ink-2);font-size:15px;margin:8px 0 0}
+.slide-actions{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid transparent;background:transparent;color:var(--danger);border-radius:var(--radius);
+}
+.icon-btn:hover{background:var(--paper);border-color:var(--rule)}
+.icon-btn svg{width:20px;height:20px}
 
-    let app, auth, db;
-    try {
-      app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      db = getFirestore(app);
-    } catch (e) {
-      console.error("Firebase config belum diatur", e);
-    }
+/* States */
+.state{padding:56px 0 64px;max-width:640px}
+.state h3{font-family:var(--font-display);font-weight:500;font-size:34px;margin:0 0 10px}
+.state p{color:var(--ink-2);font-size:17px;margin:0 0 22px}
+.skeleton-row{height:118px;border-bottom:1px solid var(--rule); /* taste-skill-ignore: index row rule */display:flex;align-items:center;gap:28px;padding:0 12px}
+.skeleton-bar{background:var(--paper-deep);border-radius:var(--radius);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 
-    window.firebaseAuth = auth;
-    window.firebaseDb = db;
-    window.signInWithEmailAndPassword = signInWithEmailAndPassword;
-    window.onAuthStateChanged = onAuthStateChanged;
-    window.signOut = signOut;
-    window.collection = collection;
-    window.addDoc = addDoc;
-    window.getDocs = getDocs;
-    window.query = query;
-    window.orderBy = orderBy;
-    window.doc = doc;
-    window.deleteDoc = deleteDoc;
-  </script>
-  <script defer src="app.js"></script>
+/* Footer */
+footer{margin-top:88px;background:var(--ink);color:var(--paper);padding:56px 0 40px}
+.footer-word{font-family:var(--font-display);font-weight:600;font-size:clamp(44px,8vw,110px);line-height:1;margin:0;letter-spacing:.01em}
+.footer-line{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;color:#DCD4CC;font-size:15px}
+.footer-line a{color:var(--paper)}
+
+/* Dialogs */
+dialog{
+  border:0;border-top:6px solid var(--gold);border-radius:var(--radius);
+  background:var(--paper);color:var(--ink);padding:0;width:min(480px,calc(100vw - 32px));
+  box-shadow:0 24px 64px rgba(28,26,23,.35); /* taste-skill-ignore: dialog overlay shadow */
+}
+dialog::backdrop{background:rgba(28,26,23,.62)}
+.dialog-in{padding:30px}
+.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:20px}
+.dialog-head h2{font-family:var(--font-display);font-weight:500;font-size:32px;line-height:1.15;margin:0}
+.dialog-head p{color:var(--ink-2);margin:6px 0 0;font-size:15px}
+.dialog .field{margin-bottom:16px}
+.dialog .btn-primary{width:100%}
+.dialog-error{color:var(--danger);font-weight:600;min-height:24px;margin:0 0 12px}
+.add-matkul{display:flex;gap:10px}
+.add-matkul input{
+  flex:1;min-width:0;height:52px;padding:0 14px;border:1px solid var(--ink-3);
+  border-radius:var(--radius);background:#FFFDF7;color:var(--ink);font-size:16px;cursor:text;
+}
+.matkul-list{list-style:none;margin:18px 0 0;padding:0;max-height:320px;overflow:auto}
+.matkul-list li{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:10px 2px;border-bottom:1px solid var(--rule);font-size:16px; /* taste-skill-ignore: list row rule */
+}
+.toast{
+  position:fixed;right:20px;bottom:20px;z-index:70;background:var(--ink);color:var(--paper);
+  padding:16px 20px;border-left:6px solid var(--gold);border-radius:var(--radius);
+  font-weight:600;max-width:min(420px,calc(100vw - 40px));
+  transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease;
+}
+.toast.show{transform:none;opacity:1}
+
+@media (max-width:900px){
+  .opening{grid-template-columns:minmax(0,1fr);gap:36px;padding:40px 0 36px}
+  .span-4,.span-5,.span-3,.span-8{grid-column:1/-1}
+  .upload{padding:24px 20px}
+}
+@media (max-width:640px){
+  :root{--page:calc(100% - 32px)}
+  .masthead-in{align-items:start}
+  .wordmark strong{font-size:24px}
+  .admin-actions .btn{padding:10px 12px}
+  .slide-row{grid-template-columns:64px minmax(0,1fr);gap:18px;padding:22px 4px}
+  .call-number b{font-size:40px}
+  .slide-title{font-size:23px}
+  .slide-actions{grid-column:2;justify-content:flex-start}
+  .rail{padding:22px 18px}
+  .catalog-head h2{font-size:32px}
+  .archive-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .fact b{font-size:26px}
+  .search-field kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
 </head>
+<body>
+<a class="skip-link" href="#katalog">Langsung ke katalog slide</a>
 
-<body class="bg-obsidian-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-accent selection:text-obsidian-950">
-
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-obsidian-950/85 backdrop-blur-md border-b border-obsidian-800/80 transition-all">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      
-      <!-- Brand Identification -->
-      <a href="#" class="flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg p-1">
-        <div class="w-9 h-9 rounded-lg bg-obsidian-850 border border-obsidian-700/80 flex items-center justify-center text-accent shadow-inner group-hover:border-accent/50 transition-colors">
-          <span class="material-symbols-outlined text-[20px]">school</span>
-        </div>
-        <div class="flex flex-col">
-          <span class="font-bold text-base tracking-tight text-parchment leading-tight font-serif text-lg">PRESENTASI GAM</span>
-          <span class="text-[11px] text-slate-400 font-medium tracking-wide uppercase">Arsip Perkuliahan</span>
-        </div>
-      </a>
-
-      <!-- Quick Search Bar (Header) -->
-      <div class="hidden md:flex flex-1 max-w-md mx-6">
-        <div class="relative w-full">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
-          <input 
-            id="header-search-input" 
-            type="text" 
-            placeholder="Cari materi kuliah, topik, atau kata kunci..." 
-            class="w-full bg-obsidian-900 border border-obsidian-800 rounded-lg pl-9 pr-12 py-1.5 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/60 transition-all"
-          />
-          <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono bg-obsidian-800 text-slate-400 rounded border border-obsidian-700">⌘K</kbd>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2.5">
-        <!-- Admin Logged Out -->
-        <button 
-          id="btn-login" 
-          onclick="openModal('admin-login-modal')"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-parchment bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700/70 rounded-lg transition-colors"
-        >
-          <span class="material-symbols-outlined text-[16px] text-slate-400">admin_panel_settings</span>
-          <span>Login Admin</span>
-        </button>
-
-        <!-- Admin Logged In Options (hidden by default) -->
-        <button 
-          id="btn-manage-matkul" 
-          onclick="openModal('manage-matkul-modal')"
-          class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-parchment bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 rounded-lg transition-colors"
-        >
-          <span class="material-symbols-outlined text-[16px]">tune</span>
-          <span>Kelola Matkul</span>
-        </button>
-
-        <button 
-          id="btn-upload-nav" 
-          onclick="toggleUploadDrawer()"
-          class="hidden items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-obsidian-950 bg-parchment hover:bg-white rounded-lg shadow-sm transition-all"
-        >
-          <span class="material-symbols-outlined text-[16px]">add_circle</span>
-          <span>Upload Slide</span>
-        </button>
-
-        <button 
-          id="btn-logout" 
-          class="hidden items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:text-rose-200 bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/40 rounded-lg transition-colors"
-          title="Keluar Akun"
-        >
-          <span class="material-symbols-outlined text-[16px]">logout</span>
-        </button>
-      </div>
-
-    </div>
-  </header>
-
-  <!-- Main Content Area -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-8">
-
-    <!-- Hero / Header Section: Crafted & Purposeful (No fake orbs or random blueprints) -->
-    <section class="border-b border-obsidian-800/90 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div class="max-w-2xl flex flex-col gap-3">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-medium text-accent bg-accent-muted border border-accent/20">
-            <span class="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></span>
-            ARSIP TERBUKA KULIAH
-          </span>
-        </div>
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-medium tracking-tight text-parchment leading-tight">
-          Pusat Materi Kuliah &amp; Presentasi
-        </h1>
-        <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl">
-          Dokumentasi dan arsip materi presentasi akademik terstruktur per pertemuan, mempermudah akses belajar mandiri tanpa hambatan.
-        </p>
-      </div>
-
-      <!-- Live Metadata Panel -->
-      <div class="flex items-center gap-4 bg-obsidian-900 border border-obsidian-800 rounded-xl p-3 px-4 w-fit">
-        <div class="flex flex-col">
-          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Total Materi</span>
-          <span id="stat-slide" class="text-lg font-bold font-mono text-parchment">Memuat...</span>
-        </div>
-        <div class="h-8 w-px bg-obsidian-800"></div>
-        <div class="flex flex-col">
-          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Status Sync</span>
-          <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1 mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Aktif
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Upload Drawer / Drawer Panel (Collapsible) -->
-    <section id="upload-panel" class="hidden transition-all duration-300">
-      <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div class="flex items-center justify-between pb-4 mb-6 border-b border-obsidian-800">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-obsidian-800 border border-obsidian-700 flex items-center justify-center text-accent">
-              <span class="material-symbols-outlined text-[22px]">cloud_upload</span>
-            </div>
-            <div>
-              <h2 class="text-base font-semibold text-parchment">Formulir Upload Slide Materi</h2>
-              <p class="text-xs text-slate-400">Khusus Dosen Pengampu &amp; Asisten Terverifikasi</p>
-            </div>
-          </div>
-          <button onclick="toggleUploadDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors">
-            <span class="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-
-        <form id="upload-form" class="grid grid-cols-1 md:grid-cols-12 gap-5">
-          <div class="md:col-span-4 flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Mata Kuliah</label>
-            <div class="relative">
-              <select id="form-matkul" required class="w-full h-11 px-3 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent appearance-none pr-8">
-                <option disabled selected value="">Pilih Mata Kuliah...</option>
-              </select>
-              <span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 text-[18px] pointer-events-none">expand_more</span>
-            </div>
-          </div>
-
-          <div class="md:col-span-5 flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Judul &amp; Topik Materi</label>
-            <input id="form-judul" type="text" required placeholder="Contoh: Pertemuan 04 - Graph Traversal & BFS" class="w-full h-11 px-3.5 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"/>
-          </div>
-
-          <div class="md:col-span-3 flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Pertemuan Ke-</label>
-            <input id="form-pertemuan" type="number" min="1" max="16" placeholder="1 s/d 16" class="w-full h-11 px-3.5 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"/>
-          </div>
-
-          <div class="md:col-span-8 flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Link Google Drive</label>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-3.5 text-slate-400 text-[18px] pointer-events-none">link</span>
-              <input id="form-url" type="url" required placeholder="https://drive.google.com/file/d/..." class="w-full h-11 pl-10 pr-3.5 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent"/>
-            </div>
-          </div>
-
-          <div class="md:col-span-4 flex flex-col gap-1.5">
-            <label class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Format Dokumen</label>
-            <div class="relative">
-              <select id="form-tipe" required class="w-full h-11 px-3 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent appearance-none pr-8">
-                <option value="PDF">Dokumen PDF (.pdf)</option>
-                <option value="PPTX">Presentasi PowerPoint (.pptx)</option>
-                <option value="LINK">Tautan Web / Drive</option>
-              </select>
-              <span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 text-[18px] pointer-events-none">expand_more</span>
-            </div>
-          </div>
-
-          <div class="md:col-span-12 flex items-center justify-end gap-3 pt-3 border-t border-obsidian-800">
-            <button type="button" onclick="toggleUploadDrawer()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors">Batal</button>
-            <button id="form-submit" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-parchment text-obsidian-950 text-xs font-bold hover:bg-white shadow transition-all">
-              <span class="material-symbols-outlined text-[18px]">publish</span>
-              <span>Publikasikan Slide</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- Filters & Matkul Bar -->
-    <section id="katalog-slide" class="flex flex-col gap-4">
-      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        
-        <!-- Live Search Field -->
-        <div class="relative flex-1 max-w-lg">
-          <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-[18px] pointer-events-none">search</span>
-          <input 
-            id="live-search-input" 
-            type="text" 
-            placeholder="Cari materi kuliah, topik, atau kata kunci..." 
-            class="w-full h-10 pl-10 pr-4 bg-obsidian-900 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/60 transition-colors"
-          />
-        </div>
-
-        <!-- Result Counter Badge -->
-        <div class="flex items-center gap-2 self-end sm:self-auto">
-          <span id="card-count-label" class="text-xs font-mono text-slate-400 bg-obsidian-900 px-3 py-1.5 rounded-lg border border-obsidian-800">
-            0 Slide Ditampilkan
-          </span>
-          <!-- Upload Button for Banner/Shortcut if admin -->
-          <button id="btn-upload-banner" onclick="toggleUploadDrawer()" class="hidden items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-obsidian-950 bg-parchment hover:bg-white rounded-lg shadow-sm transition-all">
-            <span class="material-symbols-outlined text-[16px]">add</span>
-            <span>Tambah</span>
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Categories Pills -->
-      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-        <button class="category-btn active-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-parchment text-obsidian-950 shadow-sm transition-all" data-cat="all">
-          Semua Mata Kuliah
-        </button>
-      </div>
-    </section>
-
-    <!-- Slide Cards Grid -->
-    <section id="presentations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-      <!-- Injected dynamically via app.js -->
-    </section>
-
-    <!-- Empty State -->
-    <div id="no-results-state" class="hidden flex-col items-center justify-center p-12 bg-obsidian-900/60 border border-dashed border-obsidian-800 rounded-2xl text-center">
-      <div class="w-12 h-12 rounded-xl bg-obsidian-800 border border-obsidian-700/80 flex items-center justify-center text-slate-400 mb-3">
-        <span class="material-symbols-outlined text-[26px]">folder_off</span>
-      </div>
-      <h3 class="text-sm font-semibold text-slate-200">Belum ada slide ditemukan</h3>
-      <p class="text-xs text-slate-400 mt-1 max-w-xs">Coba sesuaikan kata kunci pencarian atau pilih kategori mata kuliah lainnya.</p>
-    </div>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="mt-auto border-t border-obsidian-900 bg-obsidian-950 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div class="flex items-center gap-2">
-        <span class="font-serif font-medium text-parchment text-sm">PRESENTASI GAM</span>
-        <span>— Arsip Terbuka Slide Kuliah</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <span>Dibangun untuk kemudahan belajar mahasiswa</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Modal: Kelola Mata Kuliah -->
-  <div id="manage-matkul-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between pb-3 border-b border-obsidian-800">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-obsidian-800 border border-obsidian-700 text-accent flex items-center justify-center">
-            <span class="material-symbols-outlined text-[18px]">tune</span>
-          </div>
-          <h3 class="text-sm font-semibold text-parchment">Kelola Mata Kuliah</h3>
-        </div>
-        <button onclick="closeModal('manage-matkul-modal')" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
-      </div>
-
-      <div class="flex flex-col gap-3">
-        <div class="flex gap-2">
-          <input id="new-matkul-input" type="text" placeholder="Nama mata kuliah baru..." class="flex-1 h-10 px-3 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent"/>
-          <button id="btn-add-matkul" class="h-10 px-4 rounded-xl bg-parchment text-obsidian-950 text-xs font-bold hover:bg-white transition-all">
-            Tambah
-          </button>
-        </div>
-        <ul id="matkul-list" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-1">
-          <!-- Populated by JS -->
-        </ul>
-      </div>
+<header class="masthead">
+  <div class="wrap masthead-in">
+    <a class="wordmark" href="#" aria-label="PRESENTASI GAM, ke atas halaman">
+      <strong>PRESENTASI GAM</strong>
+      <span>Arsip terbuka slide kuliah</span>
+    </a>
+    <div class="admin-actions">
+      <button class="btn btn-quiet" id="btn-manage-matkul" type="button" hidden>Kelola matkul</button>
+      <button class="btn btn-gold" id="btn-upload-nav" type="button" hidden>Upload slide</button>
+      <button class="btn" id="btn-login" type="button">Login admin</button>
+      <button class="btn btn-danger" id="btn-logout" type="button" hidden>Keluar</button>
     </div>
   </div>
+</header>
 
-  <!-- Modal: Login Admin -->
-  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-obsidian-900 border border-obsidian-800 rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between pb-3 border-b border-obsidian-800">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-obsidian-800 border border-obsidian-700 text-accent flex items-center justify-center">
-            <span class="material-symbols-outlined text-[18px]">shield</span>
-          </div>
-          <h3 class="text-sm font-semibold text-parchment">Otentikasi Pengajar</h3>
+<main class="wrap">
+  <section class="opening" aria-labelledby="judul-utama">
+    <div>
+      <h1 id="judul-utama">Slide kuliah, per pertemuan.</h1>
+      <p class="lede">Semua materi presentasi tersusun seperti daftar isi. Cari topiknya, saring mata kuliahnya, atau lompat langsung ke nomor pertemuan yang kamu butuhkan.</p>
+      <div class="search-block">
+        <label for="search-input">Cari materi</label>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="search-input" type="search" placeholder="Contoh: graph traversal" autocomplete="off">
+          <kbd aria-hidden="true">Ctrl K</kbd>
         </div>
-        <button onclick="closeModal('admin-login-modal')" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors">
-          <span class="material-symbols-outlined text-[18px]">close</span>
-        </button>
       </div>
+      <div class="archive-facts" aria-label="Isi arsip saat ini">
+        <div class="fact"><b id="stat-slide">…</b><span>slide di arsip</span></div>
+        <div class="fact"><b id="stat-matkul">…</b><span>mata kuliah</span></div>
+        <div class="fact"><b id="stat-latest">…</b><span>terakhir ditambah</span></div>
+      </div>
+    </div>
 
-      <form id="login-form" class="flex flex-col gap-3.5">
-        <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Email</label>
-          <input id="login-email" type="email" required placeholder="pengajar@kampus.ac.id" class="w-full h-10 px-3 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent"/>
-        </div>
-        <div class="flex flex-col gap-1">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Kata Sandi</label>
-          <input id="login-password" type="password" required placeholder="••••••••••••" class="w-full h-10 px-3 bg-obsidian-950 border border-obsidian-800 rounded-xl text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-accent"/>
-        </div>
-        <p id="login-error" class="text-rose-400 text-xs font-medium"></p>
-        <button type="submit" class="w-full h-10 rounded-xl bg-parchment text-obsidian-950 text-xs font-bold hover:bg-white transition-all mt-1 shadow">
-          Masuk ke Panel
-        </button>
-      </form>
+    <aside class="rail" aria-labelledby="rail-title">
+      <h2 id="rail-title">Lompat ke pertemuan</h2>
+      <p>Nomor besar di setiap baris katalog adalah nomor pertemuannya. Pilih satu untuk menyaring.</p>
+      <div class="rail-grid" id="pertemuan-rail" role="group" aria-label="Saring berdasarkan pertemuan"></div>
+      <button class="btn rail-clear" id="btn-clear-pertemuan" type="button" hidden>Tampilkan semua pertemuan</button>
+    </aside>
+  </section>
+
+  <section class="upload" id="upload-panel" hidden aria-labelledby="upload-title">
+    <div class="upload-head">
+      <div>
+        <h2 id="upload-title">Upload slide materi</h2>
+        <p class="sub">Untuk pengajar dan asisten yang sudah login. Slide langsung muncul di katalog.</p>
+      </div>
+      <button class="btn btn-quiet" id="btn-close-upload" type="button">Tutup</button>
+    </div>
+    <form id="upload-form" class="form-grid">
+      <div class="field span-4">
+        <label for="form-matkul">Mata kuliah</label>
+        <select id="form-matkul" required>
+          <option disabled selected value="">Pilih mata kuliah</option>
+        </select>
+      </div>
+      <div class="field span-5">
+        <label for="form-judul">Judul dan topik materi</label>
+        <input id="form-judul" type="text" required placeholder="Graph Traversal dan BFS">
+      </div>
+      <div class="field span-3">
+        <label for="form-pertemuan">Pertemuan ke</label>
+        <input id="form-pertemuan" type="number" min="1" max="16" inputmode="numeric" placeholder="1 sampai 16">
+      </div>
+      <div class="field span-8">
+        <label for="form-url">Link Google Drive</label>
+        <input id="form-url" type="url" required placeholder="https://drive.google.com/file/d/…">
+        <span class="hint">Pastikan akses link terbuka untuk mahasiswa.</span>
+      </div>
+      <div class="field span-4">
+        <label for="form-tipe">Format dokumen</label>
+        <select id="form-tipe" required>
+          <option value="PDF">Dokumen PDF</option>
+          <option value="PPTX">Presentasi PowerPoint</option>
+          <option value="LINK">Tautan web atau Drive</option>
+        </select>
+      </div>
+      <p class="form-error" id="upload-error" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-quiet" id="btn-cancel-upload" type="button">Batal</button>
+        <button class="btn btn-primary" id="form-submit" type="submit">Publikasikan slide</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="katalog" aria-labelledby="katalog-title">
+    <div class="catalog-head">
+      <div>
+        <h2 id="katalog-title">Katalog slide</h2>
+        <p class="result-count" id="result-count" aria-live="polite">Memuat katalog…</p>
+      </div>
+      <div class="sort-field">
+        <label for="sort-select">Urutkan</label>
+        <select id="sort-select">
+          <option value="terbaru">Terbaru ditambah</option>
+          <option value="pertemuan">Pertemuan terendah</option>
+          <option value="judul">Judul A sampai Z</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="matkul-nav" id="matkul-nav" aria-label="Saring berdasarkan mata kuliah"></nav>
+
+    <div id="loading-state" aria-busy="true" aria-label="Memuat slide">
+      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(420px,60%);height:28px"></div></div>
+      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(340px,50%);height:28px"></div></div>
+      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(480px,65%);height:28px"></div></div>
+    </div>
+
+    <div class="state" id="error-state" hidden>
+      <h3>Katalog belum bisa dimuat.</h3>
+      <p>Koneksi ke arsip gagal. Periksa internetmu, lalu coba lagi. Slide yang sudah terbit tidak hilang.</p>
+      <button class="btn btn-primary" id="btn-retry" type="button">Coba muat lagi</button>
+    </div>
+
+    <div class="state" id="empty-state" hidden>
+      <h3>Tidak ada slide yang cocok.</h3>
+      <p id="empty-message">Coba kata kunci lain, atau hapus saringan yang sedang aktif.</p>
+      <button class="btn btn-primary" id="btn-clear-filters" type="button">Hapus semua saringan</button>
+    </div>
+
+    <ol class="index-list" id="index-list"></ol>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="footer-word">PRESENTASI GAM</p>
+    <div class="footer-line">
+      <span>Arsip terbuka slide kuliah, tersusun per pertemuan.</span>
+      <a href="#katalog">Kembali ke katalog</a>
     </div>
   </div>
+</footer>
 
-  <!-- Toast Notification -->
-  <div id="toast-notification" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-obsidian-900 border border-obsidian-700 text-slate-100 shadow-2xl">
-    <span class="material-symbols-outlined text-accent text-[20px]">check_circle</span>
-    <span id="toast-message" class="text-xs font-medium">Tindakan berhasil!</span>
+<dialog id="login-dialog" aria-labelledby="login-title">
+  <div class="dialog-in">
+    <div class="dialog-head">
+      <div>
+        <h2 id="login-title">Login admin</h2>
+        <p>Untuk pengajar dan asisten yang mengelola arsip.</p>
+      </div>
+      <button class="btn btn-quiet" type="button" data-close-dialog>Tutup</button>
+    </div>
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required autocomplete="email" placeholder="pengajar@kampus.ac.id">
+      </div>
+      <div class="field">
+        <label for="login-password">Kata sandi</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Kata sandi akun admin">
+      </div>
+      <p class="dialog-error" id="login-error" role="alert"></p>
+      <button class="btn btn-primary" id="login-submit" type="submit">Masuk ke panel</button>
+    </form>
   </div>
+</dialog>
 
-  <!-- Helper Scripts -->
-  <script>
-    function toggleUploadDrawer() {
-      const panel = document.getElementById('upload-panel');
-      if (panel.classList.contains('hidden')) {
-        panel.classList.remove('hidden');
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        panel.classList.add('hidden');
-      }
-    }
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-    function showToast(msg) {
-      const toast = document.getElementById('toast-notification');
-      document.getElementById('toast-message').textContent = msg;
-      toast.classList.remove('hidden');
-      toast.classList.add('flex');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-        toast.classList.remove('flex');
-      }, 3500);
-    }
-  </script>
+<dialog id="matkul-dialog" aria-labelledby="matkul-title">
+  <div class="dialog-in">
+    <div class="dialog-head">
+      <div>
+        <h2 id="matkul-title">Kelola mata kuliah</h2>
+        <p>Mata kuliah di sini menjadi saringan di katalog dan pilihan di formulir upload.</p>
+      </div>
+      <button class="btn btn-quiet" type="button" data-close-dialog>Tutup</button>
+    </div>
+    <form id="add-matkul-form" class="add-matkul">
+      <label class="visually-hidden" for="new-matkul-input">Nama mata kuliah baru</label>
+      <input id="new-matkul-input" type="text" placeholder="Nama mata kuliah baru" required>
+      <button class="btn btn-primary" type="submit" style="width:auto">Tambah</button>
+    </form>
+    <p class="dialog-error" id="matkul-error" role="alert"></p>
+    <ul class="matkul-list" id="matkul-list"></ul>
+  </div>
+</dialog>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
 </body>
 </html>

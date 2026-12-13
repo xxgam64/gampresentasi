@@ -1,361 +1,601 @@
-document.addEventListener("DOMContentLoaded", () => {
-    // --- Elements ---
-    const btnLogin = document.getElementById("btn-login");
-    const btnLogout = document.getElementById("btn-logout");
-    const btnUploadNav = document.getElementById("btn-upload-nav");
-    const btnUploadBanner = document.getElementById("btn-upload-banner");
-    const btnManageMatkul = document.getElementById("btn-manage-matkul");
-    const loginForm = document.getElementById("login-form");
-    const loginError = document.getElementById("login-error");
-    const loginEmail = document.getElementById("login-email");
-    const loginPassword = document.getElementById("login-password");
-    
-    const uploadForm = document.getElementById("upload-form");
-    const formMatkul = document.getElementById("form-matkul");
-    const formJudul = document.getElementById("form-judul");
-    const formPertemuan = document.getElementById("form-pertemuan");
-    const formUrl = document.getElementById("form-url");
-    const formTipe = document.getElementById("form-tipe");
-    const formSubmit = document.getElementById("form-submit");
-    
-    const presentationsGrid = document.getElementById("presentations-grid");
-    const statSlide = document.getElementById("stat-slide");
-    const cardCountLabel = document.getElementById("card-count-label");
-    const noResultsState = document.getElementById("no-results-state");
-    
-    const searchInput = document.getElementById("live-search-input");
-    const headerSearchInput = document.getElementById("header-search-input");
-    const categoryPillsContainer = document.getElementById("category-pills");
-    
-    const newMatkulInput = document.getElementById("new-matkul-input");
-    const btnAddMatkul = document.getElementById("btn-add-matkul");
-    const matkulList = document.getElementById("matkul-list");
+// Firebase loads dynamically so the page itself, search, filters, and the
+// error state still work if the CDN or network fails. A dead page with a
+// loading skeleton forever is not an acceptable failure mode.
+let auth = null;
+let db = null;
+let signInWithEmailAndPassword;
+let onAuthStateChanged;
+let signOut;
+let collection;
+let addDoc;
+let getDocs;
+let query;
+let orderBy;
+let doc;
+let deleteDoc;
 
-    let allSlides = [];
-    let allSubjects = [];
-    let currentCategory = "all";
-    let searchQuery = "";
-    let currentUser = null;
+// Public web config carried over from the original site so the rebuild
+// reads and writes the same archive. Firebase web config is not a secret,
+// access is governed by Firestore and Auth rules.
+const firebaseConfig = {
+  apiKey: "AIzaSyD7DlZkw-Cq0I6Rlgpta9px4RnGSJlajhc",
+  authDomain: "presentasi-kuliahku.firebaseapp.com",
+  projectId: "presentasi-kuliahku",
+  storageBucket: "presentasi-kuliahku.firebasestorage.app",
+  messagingSenderId: "305618091828",
+  appId: "1:305618091828:web:41419009f6e00698c42f61",
+  measurementId: "G-GCV0S9BNEK",
+};
 
-    // --- Firebase Auth ---
-    window.onAuthStateChanged(window.firebaseAuth, (user) => {
-        currentUser = user;
-        if (user) {
-            btnLogin.classList.add("hidden");
-            btnLogout.classList.remove("hidden");
-            btnLogout.classList.add("inline-flex");
-            btnUploadNav.classList.remove("hidden");
-            btnUploadNav.classList.add("inline-flex");
-            if (btnUploadBanner) {
-                btnUploadBanner.classList.remove("hidden");
-                btnUploadBanner.classList.add("inline-flex");
-            }
-            btnManageMatkul.classList.remove("hidden");
-            btnManageMatkul.classList.add("inline-flex");
-        } else {
-            btnLogin.classList.remove("hidden");
-            btnLogout.classList.add("hidden");
-            btnLogout.classList.remove("inline-flex");
-            btnUploadNav.classList.add("hidden");
-            btnUploadNav.classList.remove("inline-flex");
-            if (btnUploadBanner) {
-                btnUploadBanner.classList.add("hidden");
-                btnUploadBanner.classList.remove("inline-flex");
-            }
-            btnManageMatkul.classList.add("hidden");
-            btnManageMatkul.classList.remove("inline-flex");
-            document.getElementById("upload-panel").classList.add("hidden");
-        }
-        renderGrid();
+const $ = (id) => document.getElementById(id);
+const els = {
+  btnLogin: $("btn-login"),
+  btnLogout: $("btn-logout"),
+  btnUploadNav: $("btn-upload-nav"),
+  btnManageMatkul: $("btn-manage-matkul"),
+  loginDialog: $("login-dialog"),
+  loginForm: $("login-form"),
+  loginEmail: $("login-email"),
+  loginPassword: $("login-password"),
+  loginError: $("login-error"),
+  loginSubmit: $("login-submit"),
+  matkulDialog: $("matkul-dialog"),
+  addMatkulForm: $("add-matkul-form"),
+  newMatkulInput: $("new-matkul-input"),
+  matkulError: $("matkul-error"),
+  matkulList: $("matkul-list"),
+  uploadPanel: $("upload-panel"),
+  uploadForm: $("upload-form"),
+  uploadError: $("upload-error"),
+  formMatkul: $("form-matkul"),
+  formJudul: $("form-judul"),
+  formPertemuan: $("form-pertemuan"),
+  formUrl: $("form-url"),
+  formTipe: $("form-tipe"),
+  formSubmit: $("form-submit"),
+  search: $("search-input"),
+  sort: $("sort-select"),
+  matkulNav: $("matkul-nav"),
+  rail: $("pertemuan-rail"),
+  btnClearPertemuan: $("btn-clear-pertemuan"),
+  list: $("index-list"),
+  loading: $("loading-state"),
+  error: $("error-state"),
+  empty: $("empty-state"),
+  emptyMessage: $("empty-message"),
+  resultCount: $("result-count"),
+  statSlide: $("stat-slide"),
+  statMatkul: $("stat-matkul"),
+  statLatest: $("stat-latest"),
+  toast: $("toast"),
+};
+
+let allSlides = [];
+let allSubjects = [];
+let currentUser = null;
+let activeMatkul = "all";
+let activePertemuan = null;
+let searchQuery = "";
+let loadFailed = false;
+
+const FORMAT_LABEL = {
+  PDF: "Dokumen PDF",
+  PPTX: "Presentasi PowerPoint",
+  LINK: "Tautan web",
+};
+
+function showToast(message) {
+  els.toast.textContent = message;
+  els.toast.classList.add("show");
+  window.setTimeout(() => els.toast.classList.remove("show"), 3500);
+}
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function slideDate(item) {
+  if (item.timestamp && typeof item.timestamp.toDate === "function") {
+    return item.timestamp.toDate();
+  }
+  const parsed = new Date(item.timestamp);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatDate(date) {
+  if (!date) return "Tanggal tidak tercatat";
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function pertemuanNumber(item) {
+  const n = Number.parseInt(item.pertemuan, 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+/* ---------- Pertemuan rail ---------- */
+function buildRail() {
+  els.rail.replaceChildren();
+  for (let n = 1; n <= 16; n += 1) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(n);
+    button.setAttribute("aria-pressed", String(activePertemuan === n));
+    button.setAttribute("aria-label", `Saring pertemuan ${n}`);
+    button.addEventListener("click", () => {
+      activePertemuan = activePertemuan === n ? null : n;
+      syncRail();
+      render();
     });
+    els.rail.appendChild(button);
+  }
+}
 
-    loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const email = loginEmail.value;
-        const password = loginPassword.value;
-        try {
-            await window.signInWithEmailAndPassword(window.firebaseAuth, email, password);
-            closeModal('admin-login-modal');
-            showToast("Berhasil login!");
-            loginForm.reset();
-            loginError.innerText = "";
-        } catch (error) {
-            loginError.innerText = "Gagal login: " + error.message;
-        }
-    });
+function syncRail() {
+  [...els.rail.children].forEach((button, index) => {
+    button.setAttribute("aria-pressed", String(activePertemuan === index + 1));
+  });
+  els.btnClearPertemuan.hidden = activePertemuan === null;
+}
 
-    btnLogout.addEventListener("click", async () => {
-        await window.signOut(window.firebaseAuth);
-        showToast("Anda telah logout.");
-    });
-
-    // --- Manage Matkul ---
-    async function loadSubjects() {
-        try {
-            const q = window.query(window.collection(window.firebaseDb, "subjects"), window.orderBy("name", "asc"));
-            const snapshot = await window.getDocs(q);
-            allSubjects = [];
-            snapshot.forEach(doc => {
-                allSubjects.push({ id: doc.id, ...doc.data() });
-            });
-            renderSubjects();
-        } catch (error) {
-            console.error("Gagal load subjects", error);
-        }
-    }
-
-    function renderSubjects() {
-        // Render in Upload Form
-        formMatkul.innerHTML = '<option disabled selected value="">Pilih Mata Kuliah...</option>';
-        allSubjects.forEach(sub => {
-            const opt = document.createElement("option");
-            opt.value = sub.name;
-            opt.innerText = sub.name;
-            formMatkul.appendChild(opt);
-        });
-
-        // Render Category Pills
-        categoryPillsContainer.innerHTML = `
-            <button class="category-btn ${currentCategory === 'all' ? 'active-pill bg-parchment text-obsidian-950' : 'bg-obsidian-900 text-slate-300 border border-obsidian-800 hover:border-obsidian-700'} px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all" data-cat="all">
-              Semua Mata Kuliah
-            </button>
-        `;
-        allSubjects.forEach(sub => {
-            const isActive = currentCategory === sub.name;
-            const btn = document.createElement("button");
-            btn.className = `category-btn ${isActive ? 'active-pill bg-parchment text-obsidian-950' : 'bg-obsidian-900 text-slate-300 border border-obsidian-800 hover:border-obsidian-700'} px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all`;
-            btn.setAttribute("data-cat", sub.name);
-            btn.innerText = sub.name;
-            categoryPillsContainer.appendChild(btn);
-        });
-
-        // Re-attach pill listeners
-        const categoryPills = document.querySelectorAll(".category-btn");
-        categoryPills.forEach(pill => {
-            pill.addEventListener("click", () => {
-                currentCategory = pill.getAttribute("data-cat");
-                categoryPills.forEach(p => {
-                    p.classList.remove('bg-parchment', 'text-obsidian-950', 'active-pill', 'font-semibold');
-                    p.classList.add('bg-obsidian-900', 'text-slate-300', 'border', 'border-obsidian-800');
-                });
-                pill.classList.remove('bg-obsidian-900', 'text-slate-300', 'border', 'border-obsidian-800');
-                pill.classList.add('bg-parchment', 'text-obsidian-950', 'active-pill', 'font-semibold');
-                renderGrid();
-            });
-        });
-
-        // Render in Modal List
-        matkulList.innerHTML = "";
-        allSubjects.forEach(sub => {
-            const li = document.createElement("li");
-            li.className = "flex justify-between items-center p-2.5 bg-obsidian-950 border border-obsidian-800/80 rounded-xl";
-            li.innerHTML = `
-                <span class="text-xs text-slate-200 font-medium">${sub.name}</span>
-                <button class="text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 p-1 rounded-lg transition-colors" onclick="deleteMatkul('${sub.id}')" title="Hapus">
-                    <span class="material-symbols-outlined text-[16px]">delete</span>
-                </button>
-            `;
-            matkulList.appendChild(li);
-        });
-    }
-
-    btnAddMatkul.addEventListener("click", async () => {
-        const val = newMatkulInput.value.trim();
-        if (!val) return;
-        try {
-            await window.addDoc(window.collection(window.firebaseDb, "subjects"), {
-                name: val,
-                timestamp: new Date()
-            });
-            newMatkulInput.value = "";
-            showToast("Mata kuliah berhasil ditambahkan");
-            loadSubjects();
-        } catch (error) {
-            alert("Gagal menambah matkul: " + error.message);
-        }
-    });
-
-    window.deleteMatkul = async (id) => {
-        if (!confirm("Hapus mata kuliah ini?")) return;
-        try {
-            await window.deleteDoc(window.doc(window.firebaseDb, "subjects", id));
-            showToast("Mata kuliah dihapus");
-            loadSubjects();
-        } catch (error) {
-            alert("Gagal menghapus: " + error.message);
-        }
-    };
-
-    window.deleteSlide = async (id) => {
-        if (!confirm("Hapus presentasi ini dari katalog?")) return;
-        try {
-            await window.deleteDoc(window.doc(window.firebaseDb, "presentations", id));
-            showToast("Slide berhasil dihapus");
-            loadSlides();
-        } catch (error) {
-            alert("Gagal menghapus slide: " + error.message);
-        }
-    };
-
-    // --- Upload ---
-    uploadForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const matkul = formMatkul.value;
-        const judul = formJudul.value;
-        const pertemuan = formPertemuan.value || "-";
-        const url = formUrl.value;
-        const type = formTipe.value;
-
-        if (!url) {
-            alert("Masukkan link terlebih dahulu!");
-            return;
-        }
-
-        formSubmit.disabled = true;
-        formSubmit.innerHTML = "Menyimpan ke arsip...";
-
-        try {
-            await window.addDoc(window.collection(window.firebaseDb, "presentations"), {
-                matkul,
-                judul,
-                pertemuan,
-                url,
-                fileName: "Materi Terbit",
-                type: type,
-                timestamp: new Date()
-            });
-
-            showToast("Berhasil menerbitkan materi!");
-            uploadForm.reset();
-            toggleUploadDrawer();
-            loadSlides();
-        } catch (error) {
-            alert("Gagal upload: " + error.message);
-        } finally {
-            formSubmit.disabled = false;
-            formSubmit.innerHTML = `<span class="material-symbols-outlined text-[18px]">publish</span><span>Publikasikan Slide</span>`;
-        }
-    });
-
-    // --- Data Load & Render ---
-    async function loadSlides() {
-        try {
-            const q = window.query(window.collection(window.firebaseDb, "presentations"), window.orderBy("timestamp", "desc"));
-            const snapshot = await window.getDocs(q);
-            allSlides = [];
-            snapshot.forEach(doc => {
-                allSlides.push({ id: doc.id, ...doc.data() });
-            });
-            statSlide.innerText = `${allSlides.length} Dokumen`;
-            renderGrid();
-        } catch (error) {
-            console.error("Gagal load data", error);
-            statSlide.innerText = "0 Dokumen";
-        }
-    }
-
-    function renderGrid() {
-        presentationsGrid.innerHTML = "";
-        
-        let filtered = allSlides;
-        if (currentCategory !== "all") {
-            filtered = filtered.filter(s => s.matkul === currentCategory);
-        }
-        if (searchQuery) {
-            filtered = filtered.filter(s => 
-                (s.judul && s.judul.toLowerCase().includes(searchQuery.toLowerCase())) || 
-                (s.matkul && s.matkul.toLowerCase().includes(searchQuery.toLowerCase()))
-            );
-        }
-
-        cardCountLabel.innerText = `${filtered.length} Slide Ditampilkan`;
-
-        if (filtered.length === 0) {
-            noResultsState.classList.remove("hidden");
-            noResultsState.classList.add("flex");
-        } else {
-            noResultsState.classList.add("hidden");
-            noResultsState.classList.remove("flex");
-            
-            filtered.forEach(item => {
-                const isPdf = item.type === "PDF";
-                const badgeColor = isPdf 
-                    ? "bg-rose-950/60 text-rose-300 border-rose-800/40" 
-                    : "bg-amber-950/60 text-amber-300 border-amber-800/40";
-                
-                const typeIcon = isPdf ? "picture_as_pdf" : (item.type === "PPTX" ? "co_present" : "link");
-                const dateObj = item.timestamp?.toDate ? item.timestamp.toDate() : new Date();
-                const dateStr = dateObj.toLocaleDateString("id-ID", { day: 'numeric', month: 'short', year: 'numeric' });
-
-                const card = document.createElement("article");
-                card.className = "group flex flex-col justify-between bg-obsidian-900 border border-obsidian-800 hover:border-obsidian-700/80 rounded-2xl p-5 transition-all duration-200 hover:-translate-y-0.5 shadow-sm";
-                
-                card.innerHTML = `
-                    <div class="flex flex-col gap-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[10px] font-mono font-medium rounded border ${badgeColor}">
-                                <span class="material-symbols-outlined text-[13px]">${typeIcon}</span>
-                                ${item.type || 'DOKUMEN'}
-                            </span>
-                            <span class="text-[11px] font-mono text-slate-400 bg-obsidian-950 px-2 py-0.5 rounded border border-obsidian-800">
-                                Pertemuan ${item.pertemuan}
-                            </span>
-                        </div>
-
-                        <div class="flex flex-col gap-1 mt-1">
-                            <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-medium">${item.matkul}</span>
-                            <h3 class="text-sm sm:text-base font-semibold text-parchment leading-snug group-hover:text-white transition-colors line-clamp-2">
-                                ${item.judul}
-                            </h3>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 mt-4 border-t border-obsidian-800/70 flex items-center justify-between gap-2">
-                        <span class="text-[11px] text-slate-400 font-mono">
-                            ${dateStr}
-                        </span>
-
-                        <div class="flex items-center gap-1.5">
-                            ${currentUser ? `
-                                <button onclick="deleteSlide('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-300 hover:bg-rose-950/50 rounded-lg transition-colors" title="Hapus Slide">
-                                    <span class="material-symbols-outlined text-[16px]">delete</span>
-                                </button>
-                            ` : ''}
-                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-parchment hover:bg-white text-obsidian-950 text-xs font-bold rounded-lg shadow-sm transition-all">
-                                <span>Akses Slide</span>
-                                <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
-                            </a>
-                        </div>
-                    </div>
-                `;
-                presentationsGrid.appendChild(card);
-            });
-        }
-    }
-
-    searchInput.addEventListener("input", (e) => {
-        searchQuery = e.target.value;
-        if (headerSearchInput) headerSearchInput.value = searchQuery;
-        renderGrid();
-    });
-
-    if (headerSearchInput) {
-        headerSearchInput.addEventListener("input", (e) => {
-            searchQuery = e.target.value;
-            searchInput.value = searchQuery;
-            renderGrid();
-        });
-    }
-
-    // Hotkey Cmd+K or Ctrl+K focus
-    window.addEventListener("keydown", (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-            e.preventDefault();
-            searchInput.focus();
-        }
-    });
-
-    // Initial load
-    loadSubjects();
-    loadSlides();
+els.btnClearPertemuan.addEventListener("click", () => {
+  activePertemuan = null;
+  syncRail();
+  render();
 });
+
+/* ---------- Matkul filter ---------- */
+function renderMatkulNav() {
+  els.matkulNav.replaceChildren();
+  const counts = new Map();
+  allSlides.forEach((slide) => {
+    counts.set(slide.matkul, (counts.get(slide.matkul) || 0) + 1);
+  });
+
+  const makeButton = (value, label, count) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(activeMatkul === value));
+    button.append(document.createTextNode(`${label} `));
+    const countSpan = document.createElement("span");
+    countSpan.className = "count";
+    countSpan.textContent = `(${count})`;
+    button.appendChild(countSpan);
+    button.addEventListener("click", () => {
+      activeMatkul = value;
+      renderMatkulNav();
+      render();
+    });
+    return button;
+  };
+
+  els.matkulNav.appendChild(makeButton("all", "Semua mata kuliah", allSlides.length));
+  allSubjects.forEach((subject) => {
+    els.matkulNav.appendChild(
+      makeButton(subject.name, subject.name, counts.get(subject.name) || 0),
+    );
+  });
+}
+
+/* ---------- Catalog rows ---------- */
+function filteredSlides() {
+  let result = [...allSlides];
+  if (activeMatkul !== "all") {
+    result = result.filter((slide) => slide.matkul === activeMatkul);
+  }
+  if (activePertemuan !== null) {
+    result = result.filter((slide) => pertemuanNumber(slide) === activePertemuan);
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    result = result.filter((slide) =>
+      [slide.judul, slide.matkul, String(slide.pertemuan ?? "")]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }
+  if (els.sort.value === "pertemuan") {
+    result.sort(
+      (a, b) =>
+        (pertemuanNumber(a) ?? 99) - (pertemuanNumber(b) ?? 99) ||
+        String(a.judul).localeCompare(String(b.judul), "id"),
+    );
+  } else if (els.sort.value === "judul") {
+    result.sort((a, b) => String(a.judul).localeCompare(String(b.judul), "id"));
+  } else {
+    result.sort((a, b) => (slideDate(b) || 0) - (slideDate(a) || 0));
+  }
+  return result;
+}
+
+function trashIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13H7L6 7");
+  svg.appendChild(path);
+  return svg;
+}
+
+function renderRow(item) {
+  const row = document.createElement("li");
+  row.className = "slide-row";
+
+  const call = document.createElement("div");
+  call.className = "call-number";
+  const number = document.createElement("b");
+  const pertemuan = pertemuanNumber(item);
+  number.textContent = pertemuan === null ? "–" : String(pertemuan);
+  const callLabel = document.createElement("span");
+  callLabel.textContent = pertemuan === null ? "pertemuan belum diisi" : "pertemuan";
+  call.append(number, callLabel);
+
+  const main = document.createElement("div");
+  main.className = "slide-main";
+  const matkul = document.createElement("p");
+  matkul.className = "slide-matkul";
+  matkul.textContent = item.matkul || "Mata kuliah belum diisi";
+
+  const title = document.createElement("h3");
+  title.className = "slide-title";
+  const url = safeUrl(item.url);
+  if (url) {
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = item.judul || "Tanpa judul";
+    title.appendChild(link);
+  } else {
+    title.textContent = item.judul || "Tanpa judul";
+  }
+
+  const meta = document.createElement("p");
+  meta.className = "slide-meta";
+  meta.textContent = `${FORMAT_LABEL[item.type] || "Dokumen"} · ditambah ${formatDate(slideDate(item))}`;
+  main.append(matkul, title, meta);
+
+  const actions = document.createElement("div");
+  actions.className = "slide-actions";
+  if (currentUser) {
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "icon-btn";
+    deleteButton.setAttribute("aria-label", `Hapus slide ${item.judul || ""}`);
+    deleteButton.appendChild(trashIcon());
+    deleteButton.addEventListener("click", () => deleteSlide(item));
+    actions.appendChild(deleteButton);
+  }
+  if (url) {
+    const open = document.createElement("a");
+    open.className = "btn btn-primary";
+    open.href = url;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    open.textContent = "Buka slide";
+    actions.appendChild(open);
+  } else {
+    const broken = document.createElement("span");
+    broken.className = "slide-meta";
+    broken.textContent = "Link tidak valid";
+    actions.appendChild(broken);
+  }
+
+  row.append(call, main, actions);
+  return row;
+}
+
+function activeFilterText() {
+  const parts = [];
+  if (activeMatkul !== "all") parts.push(activeMatkul);
+  if (activePertemuan !== null) parts.push(`pertemuan ${activePertemuan}`);
+  if (searchQuery) parts.push(`kata kunci “${searchQuery}”`);
+  return parts.join(", ");
+}
+
+function render() {
+  els.loading.hidden = true;
+  els.error.hidden = !loadFailed;
+  if (loadFailed) {
+    els.list.replaceChildren();
+    els.empty.hidden = true;
+    els.resultCount.textContent = "Katalog gagal dimuat.";
+    return;
+  }
+  const slides = filteredSlides();
+  els.list.replaceChildren(...slides.map(renderRow));
+  els.empty.hidden = slides.length > 0;
+  if (slides.length === 0) {
+    els.emptyMessage.textContent =
+      allSlides.length === 0
+        ? "Arsip masih kosong. Slide pertama yang diterbitkan admin akan muncul di sini."
+        : `Tidak ada hasil untuk ${activeFilterText()}. Coba kata kunci lain, atau hapus saringan yang sedang aktif.`;
+  }
+  const filterText = activeFilterText();
+  els.resultCount.textContent = filterText
+    ? `${slides.length} slide untuk ${filterText}.`
+    : `${slides.length} slide di katalog.`;
+}
+
+function renderStats() {
+  els.statSlide.textContent = loadFailed ? "–" : String(allSlides.length);
+  els.statMatkul.textContent = loadFailed ? "–" : String(allSubjects.length);
+  const latest = allSlides
+    .map(slideDate)
+    .filter(Boolean)
+    .sort((a, b) => b - a)[0];
+  els.statLatest.textContent = loadFailed || !latest
+    ? "–"
+    : latest.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/* ---------- Data ---------- */
+async function loadSubjects() {
+  const snapshot = await getDocs(
+    query(collection(db, "subjects"), orderBy("name", "asc")),
+  );
+  allSubjects = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+  els.formMatkul.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.disabled = true;
+  placeholder.selected = true;
+  placeholder.value = "";
+  placeholder.textContent = "Pilih mata kuliah";
+  els.formMatkul.appendChild(placeholder);
+  allSubjects.forEach((subject) => {
+    const option = document.createElement("option");
+    option.value = subject.name;
+    option.textContent = subject.name;
+    els.formMatkul.appendChild(option);
+  });
+
+  els.matkulList.replaceChildren();
+  allSubjects.forEach((subject) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = subject.name;
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "icon-btn";
+    deleteButton.setAttribute("aria-label", `Hapus mata kuliah ${subject.name}`);
+    deleteButton.appendChild(trashIcon());
+    deleteButton.addEventListener("click", () => deleteMatkul(subject));
+    li.append(name, deleteButton);
+    els.matkulList.appendChild(li);
+  });
+}
+
+async function loadSlides() {
+  const snapshot = await getDocs(
+    query(collection(db, "presentations"), orderBy("timestamp", "desc")),
+  );
+  allSlides = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+async function loadAll() {
+  loadFailed = false;
+  els.loading.hidden = false;
+  els.error.hidden = true;
+  els.empty.hidden = true;
+  try {
+    await Promise.all([loadSubjects(), loadSlides()]);
+  } catch (error) {
+    console.error("Gagal memuat arsip", error);
+    loadFailed = true;
+  }
+  renderMatkulNav();
+  renderStats();
+  render();
+}
+
+$("btn-retry").addEventListener("click", () => (db ? loadAll() : init()));
+
+/* ---------- Search, sort, clear ---------- */
+els.search.addEventListener("input", (event) => {
+  searchQuery = event.target.value.trim();
+  render();
+});
+els.sort.addEventListener("change", render);
+$("btn-clear-filters").addEventListener("click", () => {
+  searchQuery = "";
+  els.search.value = "";
+  activeMatkul = "all";
+  activePertemuan = null;
+  syncRail();
+  renderMatkulNav();
+  render();
+  els.search.focus();
+});
+window.addEventListener("keydown", (event) => {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    els.search.focus();
+    els.search.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+});
+
+/* ---------- Auth ---------- */
+function watchAuth() {
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    els.btnLogin.hidden = Boolean(user);
+    els.btnLogout.hidden = !user;
+    els.btnUploadNav.hidden = !user;
+    els.btnManageMatkul.hidden = !user;
+    if (!user) els.uploadPanel.hidden = true;
+    if (!loadFailed) render();
+  });
+}
+
+els.btnLogin.addEventListener("click", () => {
+  els.loginError.textContent = "";
+  els.loginDialog.showModal();
+  els.loginEmail.focus();
+});
+els.btnLogout.addEventListener("click", async () => {
+  await signOut(auth);
+  showToast("Kamu sudah keluar dari panel admin.");
+});
+
+els.loginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  els.loginSubmit.disabled = true;
+  els.loginSubmit.textContent = "Memeriksa akun…";
+  els.loginError.textContent = "";
+  if (!auth) {
+    els.loginError.textContent = "Layanan login belum terhubung. Periksa koneksi, lalu muat ulang halaman.";
+    return;
+  }
+  try {
+    await signInWithEmailAndPassword(auth, els.loginEmail.value, els.loginPassword.value);
+    els.loginDialog.close();
+    els.loginForm.reset();
+    showToast("Login berhasil. Panel admin terbuka.");
+  } catch {
+    els.loginError.textContent =
+      "Login gagal. Periksa email dan kata sandi, lalu coba lagi.";
+  } finally {
+    els.loginSubmit.disabled = false;
+    els.loginSubmit.textContent = "Masuk ke panel";
+  }
+});
+
+/* ---------- Dialogs ---------- */
+document.querySelectorAll("[data-close-dialog]").forEach((button) => {
+  button.addEventListener("click", () => button.closest("dialog").close());
+});
+[els.loginDialog, els.matkulDialog].forEach((dialog) => {
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+});
+els.btnManageMatkul.addEventListener("click", () => {
+  els.matkulError.textContent = "";
+  els.matkulDialog.showModal();
+  els.newMatkulInput.focus();
+});
+
+/* ---------- Matkul admin ---------- */
+els.addMatkulForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = els.newMatkulInput.value.trim();
+  if (!name) return;
+  els.matkulError.textContent = "";
+  try {
+    await addDoc(collection(db, "subjects"), { name, timestamp: new Date() });
+    els.newMatkulInput.value = "";
+    showToast(`Mata kuliah ${name} ditambahkan.`);
+    await loadAll();
+  } catch {
+    els.matkulError.textContent = "Gagal menambah mata kuliah. Coba lagi sebentar.";
+  }
+});
+
+async function deleteMatkul(subject) {
+  if (!window.confirm(`Hapus mata kuliah ${subject.name}? Slide yang sudah ada tidak ikut terhapus.`)) return;
+  try {
+    await deleteDoc(doc(db, "subjects", subject.id));
+    if (activeMatkul === subject.name) activeMatkul = "all";
+    showToast(`Mata kuliah ${subject.name} dihapus.`);
+    await loadAll();
+  } catch {
+    els.matkulError.textContent = "Gagal menghapus mata kuliah. Coba lagi sebentar.";
+  }
+}
+
+async function deleteSlide(item) {
+  if (!window.confirm(`Hapus slide “${item.judul}” dari katalog?`)) return;
+  try {
+    await deleteDoc(doc(db, "presentations", item.id));
+    showToast("Slide dihapus dari katalog.");
+    await loadAll();
+  } catch {
+    showToast("Gagal menghapus slide. Coba lagi sebentar.");
+  }
+}
+
+/* ---------- Upload ---------- */
+function setUploadOpen(open) {
+  els.uploadPanel.hidden = !open;
+  if (open) {
+    els.uploadPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    els.formMatkul.focus();
+  }
+}
+els.btnUploadNav.addEventListener("click", () => setUploadOpen(els.uploadPanel.hidden));
+$("btn-close-upload").addEventListener("click", () => setUploadOpen(false));
+$("btn-cancel-upload").addEventListener("click", () => setUploadOpen(false));
+
+els.uploadForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  els.uploadError.textContent = "";
+  if (!safeUrl(els.formUrl.value)) {
+    els.uploadError.textContent = "Link harus diawali https:// dan bisa dibuka mahasiswa.";
+    els.formUrl.focus();
+    return;
+  }
+  els.formSubmit.disabled = true;
+  els.formSubmit.textContent = "Menyimpan ke arsip…";
+  try {
+    await addDoc(collection(db, "presentations"), {
+      matkul: els.formMatkul.value,
+      judul: els.formJudul.value.trim(),
+      pertemuan: els.formPertemuan.value || "-",
+      url: els.formUrl.value.trim(),
+      fileName: "Materi Terbit",
+      type: els.formTipe.value,
+      timestamp: new Date(),
+    });
+    els.uploadForm.reset();
+    setUploadOpen(false);
+    showToast("Slide diterbitkan dan sudah muncul di katalog.");
+    await loadAll();
+  } catch {
+    els.uploadError.textContent =
+      "Gagal menerbitkan slide. Periksa koneksi dan izin akun, lalu coba lagi.";
+  } finally {
+    els.formSubmit.disabled = false;
+    els.formSubmit.textContent = "Publikasikan slide";
+  }
+});
+
+/* ---------- Start ---------- */
+async function init() {
+  buildRail();
+  syncRail();
+  try {
+    const [appModule, authModule, firestoreModule] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"),
+    ]);
+    ({ signInWithEmailAndPassword, onAuthStateChanged, signOut } = authModule);
+    ({ collection, addDoc, getDocs, query, orderBy, doc, deleteDoc } = firestoreModule);
+    const firebaseApp = appModule.initializeApp(firebaseConfig);
+    auth = authModule.getAuth(firebaseApp);
+    db = firestoreModule.getFirestore(firebaseApp);
+    watchAuth();
+    await loadAll();
+  } catch (error) {
+    console.error("Firebase gagal dimuat", error);
+    loadFailed = true;
+    renderMatkulNav();
+    renderStats();
+    render();
+  }
+}
+init();
