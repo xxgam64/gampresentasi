@@ -41,7 +41,7 @@ Tone: editorial.
 
 ## Dials
 
-ENERGY 2, RHYTHM 2, MOTION 3. Lively but purposeful: staggered entrances,
+ENERGY 2, RHYTHM 2, MOTION 4. Lively but purposeful: staggered entrances,
 catalog rows arriving in sequence on filter, count-up stats, a ghost
 call-number behind the opening that follows the pertemuan selection,
 and hover and dialog movement. Transform and opacity only, all of it

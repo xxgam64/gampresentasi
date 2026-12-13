@@ -454,6 +454,7 @@ async function loadAll() {
   } catch (error) {
     console.error("Gagal memuat arsip", error);
     loadFailed = true;
+    renderTicker();
     if (error && error.code === "permission-denied") {
       els.errorMessage.textContent =
         "Arsip menolak akses baca publik, jadi materi tidak bisa ditampilkan. Materinya tidak hilang. Admin perlu membuka izin baca di aturan keamanan Firestore.";
@@ -700,6 +701,178 @@ if (footerWord) {
   footerWord.setAttribute("aria-label", text);
 }
 
+/* ---------- Motion level 4 ---------- */
+if (!reducedMotion) {
+  /* Floating outlined numerals in the opening */
+  const floatNums = document.getElementById("float-nums");
+  const spots = [
+    [4, 6, 64, 7], [38, 2, 44, 9], [55, 62, 58, 8], [8, 72, 40, 6],
+    [30, 84, 72, 10], [48, 18, 36, 7], [18, 40, 30, 8], [62, 84, 46, 9],
+  ];
+  spots.forEach(([left, top, size, duration], i) => {
+    const span = document.createElement("span");
+    span.textContent = String(((i * 5) % 16) + 1);
+    span.style.left = `${left}%`;
+    span.style.top = `${top}%`;
+    span.style.fontSize = `${size}px`;
+    span.style.setProperty("--d", `${duration}s`);
+    span.style.animationDelay = `${i * -0.9}s`;
+    floatNums.appendChild(span);
+  });
+
+  /* Headline letters jump on hover */
+  const headline = document.getElementById("judul-utama");
+  headline.setAttribute("aria-label", "Slide kuliah, per pertemuan.");
+  headline.querySelectorAll(".line > span").forEach((lineSpan) => {
+    const text = lineSpan.textContent;
+    lineSpan.textContent = "";
+    lineSpan.setAttribute("aria-hidden", "true");
+    [...text].forEach((char) => {
+      const ch = document.createElement("span");
+      ch.className = "ch";
+      ch.textContent = char === " " ? "\u00A0" : char;
+      lineSpan.appendChild(ch);
+    });
+  });
+
+  /* Trailing gold cursor ring, native cursor stays */
+  const ring = document.getElementById("cursor-ring");
+  let ringX = -100, ringY = -100, targetX = -100, targetY = -100;
+  window.addEventListener("pointermove", (event) => {
+    targetX = event.clientX;
+    targetY = event.clientY;
+    ring.classList.add("on");
+    ring.classList.toggle(
+      "hot",
+      Boolean(event.target.closest("a, button, input, select, textarea")),
+    );
+  }, { passive: true });
+  const followRing = () => {
+    ringX += (targetX - ringX) * 0.16;
+    ringY += (targetY - ringY) * 0.16;
+    ring.style.left = `${ringX}px`;
+    ring.style.top = `${ringY}px`;
+    requestAnimationFrame(followRing);
+  };
+  requestAnimationFrame(followRing);
+
+  /* Confetti bursts on pertemuan pick and slide open */
+  const canvas = document.getElementById("confetti");
+  const ctx = canvas.getContext("2d");
+  let particles = [];
+  const sizeCanvas = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  sizeCanvas();
+  window.addEventListener("resize", sizeCanvas);
+  const burst = (x, y, count = 42) => {
+    const colors = ["#D4AF37", "#7A5E14", "#1C1A17", "#F7F2E9"];
+    for (let i = 0; i < count; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 2 + Math.random() * 6;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: 5 + Math.random() * 7,
+        color: colors[i % colors.length],
+        rotation: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.3,
+        life: 1,
+      });
+    }
+  };
+  const drawParticles = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter((pt) => pt.life > 0);
+    particles.forEach((pt) => {
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+      pt.vy += 0.22;
+      pt.vx *= 0.985;
+      pt.rotation += pt.spin;
+      pt.life -= 0.014;
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.rotation);
+      ctx.globalAlpha = Math.max(pt.life, 0);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size * 0.62);
+      ctx.restore();
+    });
+    requestAnimationFrame(drawParticles);
+  };
+  requestAnimationFrame(drawParticles);
+  document.addEventListener("click", (event) => {
+    const railButton = event.target.closest(".rail-grid button");
+    const openButton = event.target.closest(".slide-row .btn-primary");
+    const target = railButton || openButton;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    burst(rect.left + rect.width / 2, rect.top + rect.height / 2, openButton ? 64 : 40);
+  });
+
+  /* 3D tilt on the pertemuan rail */
+  const railPanelEl = document.querySelector(".rail");
+  railPanelEl.addEventListener("pointermove", (event) => {
+    const rect = railPanelEl.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    railPanelEl.style.transform =
+      `perspective(900px) rotateY(${x * 7}deg) rotateX(${y * -7}deg)`;
+  });
+  railPanelEl.addEventListener("pointerleave", () => {
+    railPanelEl.style.transform = "";
+  });
+
+  /* Magnetic primary buttons */
+  document.addEventListener("pointermove", (event) => {
+    document.querySelectorAll(".btn-primary").forEach((button) => {
+      const rect = button.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
+      button.style.translate = distance < 110
+        ? `${dx * 0.14}px ${dy * 0.22}px`
+        : "";
+    });
+  }, { passive: true });
+
+  /* Typewriter placeholder cycling real titles */
+  const searchInput = els.search;
+  let typeTimer = null;
+  const startTypewriter = () => {
+    const examples = allSlides.length
+      ? allSlides.map((slide) => slide.judul.slice(0, 42))
+      : ["graph traversal", "normalisasi basis data", "routing dasar"];
+    let exampleIndex = 0;
+    let charIndex = 0;
+    let deleting = false;
+    const step = () => {
+      if (document.activeElement === searchInput || searchInput.value) {
+        typeTimer = window.setTimeout(step, 900);
+        return;
+      }
+      const word = examples[exampleIndex % examples.length];
+      charIndex += deleting ? -1 : 1;
+      searchInput.placeholder = `Contoh: ${word.slice(0, charIndex)}`;
+      let delay = deleting ? 26 : 58;
+      if (!deleting && charIndex === word.length) {
+        delay = 1700;
+        deleting = true;
+      } else if (deleting && charIndex === 0) {
+        deleting = false;
+        exampleIndex += 1;
+        delay = 350;
+      }
+      typeTimer = window.setTimeout(step, delay);
+    };
+    step();
+  };
+  window.setTimeout(startTypewriter, 1600);
+}
+
 /* ---------- Start ---------- */
 async function init() {
   buildRail();
@@ -720,6 +893,7 @@ async function init() {
   } catch (error) {
     console.error("Firebase gagal dimuat", error);
     loadFailed = true;
+    renderTicker();
     renderMatkulNav();
     renderStats();
     render();

@@ -335,6 +335,33 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
 .footer-word.inview .letter{animation:wordmark-in .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*45ms)}
 .ghost-number{transition:opacity .3s ease,translate .35s cubic-bezier(.22,1,.36,1)}
 
+
+/* Motion level 4, owner asked livelier still: cursor ring, confetti,
+   tilt, floating numerals, typewriter placeholder, magnetic buttons. */
+@keyframes float-num{from{transform:translateY(14px) rotate(-4deg)}to{transform:translateY(-18px) rotate(4deg)}}
+@keyframes letter-jump{0%{transform:none}40%{transform:translateY(-12px) rotate(-3deg);color:var(--gold-ink)}100%{transform:none}}
+@keyframes row-flip{from{opacity:0;transform:perspective(700px) rotateX(38deg) translateY(18px)}to{opacity:1;transform:none}}
+.slide-row{animation-name:row-flip;transform-origin:top center}
+.cursor-ring{
+  position:fixed;top:0;left:0;width:30px;height:30px;border:2px solid var(--gold-ink);
+  border-radius:50%;pointer-events:none;z-index:95;opacity:0;
+  transform:translate(-50%,-50%);transition:width .2s ease,height .2s ease,opacity .3s ease,background-color .2s ease;
+}
+.cursor-ring.on{opacity:.85}
+.cursor-ring.hot{width:52px;height:52px;background:rgba(212,175,55,.18)}
+@media (pointer:coarse){.cursor-ring{display:none}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:94}
+.float-nums{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.float-nums span{
+  position:absolute;font-family:var(--font-display);font-weight:600;color:transparent;
+  -webkit-text-stroke:1.5px rgba(28,26,23,.16);line-height:1;
+  animation:float-num var(--d,7s) ease-in-out infinite alternate;
+}
+.rail{transition:transform .25s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d;will-change:transform}
+h1 .ch{display:inline-block}
+h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
+.btn{will-change:transform}
+
 @media (max-width:900px){.ghost-number{right:-4%;top:-30px;opacity:.7}}
 
 @media (max-width:900px){
@@ -365,12 +392,15 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
   .curtain{display:none}
   .ticker-track{animation:none !important}
   .footer-word .letter{opacity:1;transform:none}
+  .cursor-ring,#confetti,.float-nums{display:none}
 }
 </style>
 </head>
 <body>
 <div class="curtain" aria-hidden="true"><span>PRESENTASI GAM</span></div>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 <a class="skip-link" href="#katalog">Langsung ke katalog slide</a>
 
 <header class="masthead">
@@ -391,6 +421,7 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
 <main class="wrap">
   <section class="opening" aria-labelledby="judul-utama">
     <span class="ghost-number" id="ghost-number" aria-hidden="true">16</span>
+    <div class="float-nums" id="float-nums" aria-hidden="true"></div>
     <div>
       <h1 id="judul-utama"><span class="line"><span>Slide kuliah,</span></span><span class="line"><span>per pertemuan.</span></span></h1>
       <p class="lede">Semua materi presentasi tersusun seperti daftar isi. Cari topiknya, saring mata kuliahnya, atau lompat langsung ke nomor pertemuan yang kamu butuhkan.</p>
@@ -558,6 +589,6 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=7341547"></script>
+<script type="module" src="app.js?v=motion4"></script>
 </body>
 </html>
