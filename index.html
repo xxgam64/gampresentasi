@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PRESENTASI GAM, arsip slide kuliah per pertemuan</title>
 <meta name="description" content="Arsip terbuka slide dan materi kuliah PRESENTASI GAM, tersusun per mata kuliah dan pertemuan.">
+<meta name="theme-color" content="#F7F2E9">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231C1A17'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='36' fill='%23D4AF37' text-anchor='middle'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Hallmark · macrostructure: Index-First · genre: editorial
@@ -28,6 +32,10 @@
   --font-display:"Newsreader",Georgia,serif;
   --font-text:"Plus Jakarta Sans",system-ui,sans-serif;
   --radius:2px;
+  --field:var(--field);
+  --paper-dim:var(--paper-dim);
+  --ink-line-dark:#8A7F6E;
+  --ease-out:cubic-bezier(.22,1,.36,1);
   --page:min(1240px,100% - 40px);
 }
 *{box-sizing:border-box}
@@ -46,7 +54,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 :focus-visible{outline:3px solid var(--gold-ink);outline-offset:2px}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip-link{
-  position:absolute;left:16px;top:-64px;z-index:60;background:var(--ink);color:var(--paper);
+  position:absolute;left:16px;top:-64px;z-index:100;background:var(--ink);color:var(--paper);
   padding:12px 18px;text-decoration:none;font-weight:600;transition:top .18s ease;
 }
 .skip-link:focus{top:12px}
@@ -89,7 +97,7 @@ h1{
 .lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:34em;margin:22px 0 0}
 .search-block{margin-top:34px;max-width:620px}
 .search-block label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
-.search-field{display:flex;border:2px solid var(--ink);background:#FFFDF7;border-radius:var(--radius)}
+.search-field{display:flex;border:2px solid var(--ink);background:var(--field);border-radius:var(--radius)}
 .search-field svg{width:22px;height:22px;margin:auto 0 auto 16px;flex:none;color:var(--ink-2)}
 .search-field input{
   flex:1;min-width:0;height:58px;border:0;background:transparent;padding:0 8px 0 12px;
@@ -111,16 +119,16 @@ h1{
 /* Pertemuan rail: the live device */
 .rail{background:var(--ink);color:var(--paper);padding:28px;align-self:start;border-radius:var(--radius)}
 .rail h2{font-family:var(--font-display);font-weight:500;font-size:28px;line-height:1.15;margin:0}
-.rail p{color:#DCD4CC;font-size:15px;margin:10px 0 20px}
+.rail p{color:var(--paper-dim);font-size:15px;margin:10px 0 20px}
 .rail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rail-grid button{
-  min-height:52px;border:1px solid #4A443B;background:transparent;color:var(--paper);
+  min-height:52px;border:1px solid var(--ink-line-dark);background:transparent;color:var(--paper);
   font-family:var(--font-display);font-size:22px;font-weight:500;border-radius:var(--radius);
   transition:background-color .16s ease,color .16s ease,border-color .16s ease;
 }
 .rail-grid button:hover{border-color:var(--gold)}
 .rail-grid button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
-.rail .rail-clear{margin-top:16px;color:var(--paper);border-color:#4A443B;width:100%}
+.rail .rail-clear{margin-top:16px;color:var(--paper);border-color:var(--ink-line-dark);width:100%}
 .rail .rail-clear:hover{background:#2A2620}
 
 /* Upload panel */
@@ -134,7 +142,7 @@ h1{
 .field .hint{font-size:14px;color:var(--ink-2)}
 .field input,.field select{
   height:52px;padding:0 14px;border:1px solid var(--ink-3);border-radius:var(--radius);
-  background:#FFFDF7;color:var(--ink);font-size:16px;width:100%;
+  background:var(--field);color:var(--ink);font-size:16px;width:100%;
 }
 .field input{cursor:text}
 .span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-3{grid-column:span 3}.span-8{grid-column:span 8}
@@ -152,15 +160,15 @@ h1{
 .sort-field label{font-size:15px;font-weight:600}
 .sort-field select{
   height:44px;padding:0 12px;border:1px solid var(--ink-3);border-radius:var(--radius);
-  background:#FFFDF7;color:var(--ink);font-size:15px;
+  background:var(--field);color:var(--ink);font-size:15px;
 }
-.matkul-nav{display:flex;flex-wrap:wrap;gap:6px 26px;padding:18px 0 6px}
+.matkul-nav{display:flex;flex-wrap:wrap;gap:10px 26px;padding:18px 0 6px}
 .matkul-nav button{
   min-height:44px;padding:6px 2px;border:0;border-bottom:3px solid transparent;
   background:transparent;color:var(--ink-2);font-size:16px;font-weight:500;
 }
 .matkul-nav button:hover{color:var(--ink)}
-.matkul-nav button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--gold)}
+.matkul-nav button[aria-pressed="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--gold-ink)}
 .matkul-nav .count{color:var(--ink-3);font-size:14px;font-variant-numeric:tabular-nums}
 
 /* Index rows */
@@ -199,8 +207,9 @@ h1{
 /* Footer */
 footer{margin-top:88px;background:var(--ink);color:var(--paper);padding:56px 0 40px}
 .footer-word{font-family:var(--font-display);font-weight:600;font-size:clamp(44px,8vw,110px);line-height:1;margin:0;letter-spacing:.01em}
-.footer-line{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;color:#DCD4CC;font-size:15px}
-.footer-line a{color:var(--paper)}
+.footer-line{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;color:var(--paper-dim);font-size:15px}
+.footer-line a{color:var(--paper);display:inline-flex;align-items:center;min-height:44px}
+.rail :focus-visible,footer :focus-visible{outline-color:var(--gold)}
 
 /* Dialogs */
 dialog{
@@ -216,10 +225,11 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 .dialog .field{margin-bottom:16px}
 .dialog .btn-primary{width:100%}
 .dialog-error{color:var(--danger);font-weight:600;min-height:24px;margin:0 0 12px}
-.add-matkul{display:flex;gap:10px}
+.add-matkul{display:flex;flex-wrap:wrap;gap:10px}
+.add-matkul label{flex-basis:100%}
 .add-matkul input{
   flex:1;min-width:0;height:52px;padding:0 14px;border:1px solid var(--ink-3);
-  border-radius:var(--radius);background:#FFFDF7;color:var(--ink);font-size:16px;cursor:text;
+  border-radius:var(--radius);background:var(--field);color:var(--ink);font-size:16px;cursor:text;
 }
 .matkul-list{list-style:none;margin:18px 0 0;padding:0;max-height:320px;overflow:auto}
 .matkul-list li{
@@ -227,8 +237,8 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
   padding:10px 2px;border-bottom:1px solid var(--rule);font-size:16px; /* taste-skill-ignore: list row rule */
 }
 .toast{
-  position:fixed;right:20px;bottom:20px;z-index:70;background:var(--ink);color:var(--paper);
-  padding:16px 20px;border-left:6px solid var(--gold);border-radius:var(--radius);
+  position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:70;background:var(--ink);color:var(--paper);
+  padding:16px 20px;border:1px solid var(--gold);border-radius:var(--radius);
   font-weight:600;max-width:min(420px,calc(100vw - 40px));
   transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .2s ease,opacity .2s ease;
 }
@@ -264,14 +274,14 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 .rail-grid button{animation:rail-pop .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms)}
 .rail-grid button:hover{transform:translateY(-2px)}
 .rail-grid button[aria-pressed="true"]{transform:scale(1.05)}
-.search-field{transition:transform .2s ease,box-shadow .2s ease}
+.search-field{transition:transform .2s var(--ease-out)}
 .search-field:focus-within{transform:translateY(-2px);box-shadow:6px 6px 0 var(--gold)} /* taste-skill-ignore: focus state only, flat offset, not at rest */
 .catalog-head{position:relative}
 .catalog-head::after{
   content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--gold);
   transform-origin:left;animation:rule-draw 1s cubic-bezier(.22,1,.36,1) .3s both;
 }
-.slide-row{animation:row-in .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(min(var(--i,0),10)*55ms)}
+.index-list.animate-rows .slide-row{animation:row-in .5s var(--ease-out) both;animation-delay:calc(min(var(--i,0),10)*55ms)}
 .slide-row .call-number b{transition:transform .25s cubic-bezier(.22,1,.36,1),color .25s ease}
 .slide-row:hover .call-number b{transform:translateX(6px) scale(1.06);color:var(--gold-ink)}
 .slide-row .btn-primary{transition:background-color .16s ease,transform .2s cubic-bezier(.22,1,.36,1)}
@@ -313,6 +323,7 @@ h1 .line{display:block;overflow:hidden;padding:.24em .06em .1em;margin:-.24em -.
 h1 .line>span{display:inline-block;animation:line-in .85s cubic-bezier(.22,1,.36,1) both}
 h1 .line:nth-child(2)>span{animation-delay:.14s}
 .ticker{
+  min-height:54px;display:flex;align-items:center;
   border-top:3px solid var(--rule-strong);border-bottom:3px solid var(--rule-strong);
   overflow:hidden;padding:14px 0;margin-bottom:8px;white-space:nowrap;
 }
@@ -341,7 +352,7 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
 @keyframes float-num{from{transform:translateY(14px) rotate(-4deg)}to{transform:translateY(-18px) rotate(4deg)}}
 @keyframes letter-jump{0%{transform:none}40%{transform:translateY(-12px) rotate(-3deg);color:var(--gold-ink)}100%{transform:none}}
 @keyframes row-flip{from{opacity:0;transform:perspective(700px) rotateX(38deg) translateY(18px)}to{opacity:1;transform:none}}
-.slide-row{animation-name:row-flip;transform-origin:top center}
+.index-list.animate-rows .slide-row{animation-name:row-flip;transform-origin:top center}
 .cursor-ring{
   position:fixed;top:0;left:0;width:30px;height:30px;border:2px solid var(--gold-ink);
   border-radius:50%;pointer-events:none;z-index:95;opacity:0;
@@ -357,11 +368,13 @@ h1 .line:nth-child(2)>span{animation-delay:.14s}
   -webkit-text-stroke:1.5px rgba(28,26,23,.16);line-height:1;
   animation:float-num var(--d,7s) ease-in-out infinite alternate;
 }
-.rail{transition:transform .25s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d;will-change:transform}
+.rail{transition:transform .25s var(--ease-out);transform-style:preserve-3d}
 h1 .ch{display:inline-block}
 h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
-.btn{will-change:transform}
 
+body.motion-paused .ticker-track,body.motion-paused .ghost-number,body.motion-paused .float-nums span{animation-play-state:paused}
+.pause-motion{background:none;border:0;color:var(--paper-dim);font-size:15px;min-height:44px;padding:6px 2px;text-decoration:underline;text-underline-offset:4px}
+@media (min-width:641px) and (max-width:900px){.rail-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media (max-width:900px){.ghost-number{right:-4%;top:-30px;opacity:.7}}
 
 @media (max-width:900px){
@@ -389,14 +402,14 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
   .archive-facts{display:grid;grid-template-columns:.95fr 1fr 1.3fr;gap:12px;margin-top:26px}
   .fact b{font-size:26px;white-space:nowrap}
   .fact:last-child b{font-size:21px;line-height:1.25}
-  .fact span{font-size:12.5px;line-height:1.35;white-space:nowrap}
+  .fact span{font-size:12px;line-height:1.35;white-space:nowrap}
   /* Rail */
   .rail{padding:22px 18px}
   .rail h2{font-size:26px}
   .rail p{font-size:14px}
   .rail-grid button{min-height:48px;font-size:20px}
   /* Ticker and catalog */
-  .ticker{padding:10px 0}
+  .ticker{padding:10px 0;min-height:48px}
   .ticker-track span{font-size:18px;padding:0 12px}
   .catalog-head{flex-direction:column;align-items:stretch;gap:14px}
   .catalog-head h2{font-size:32px}
@@ -475,7 +488,7 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
           <kbd aria-hidden="true">Ctrl K</kbd>
         </div>
       </div>
-      <div class="archive-facts" aria-label="Isi arsip saat ini">
+      <div class="archive-facts" role="group" aria-label="Isi arsip saat ini">
         <div class="fact"><b id="stat-slide">…</b><span>slide di arsip</span></div>
         <div class="fact"><b id="stat-matkul">…</b><span>mata kuliah</span></div>
         <div class="fact"><b id="stat-latest">…</b><span>terakhir ditambah</span></div>
@@ -494,7 +507,7 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
     <div class="upload-head">
       <div>
         <h2 id="upload-title">Upload slide materi</h2>
-        <p class="sub">Untuk pengajar dan asisten yang sudah login. Slide langsung muncul di katalog.</p>
+        <p class="sub">Untuk admin arsip yang sudah login. Slide langsung muncul di katalog.</p>
       </div>
       <button class="btn btn-quiet" id="btn-close-upload" type="button">Tutup</button>
     </div>
@@ -510,13 +523,13 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
         <input id="form-judul" type="text" required placeholder="Graph Traversal dan BFS">
       </div>
       <div class="field span-3">
-        <label for="form-pertemuan">Pertemuan ke</label>
+        <label for="form-pertemuan">Pertemuan ke (opsional)</label>
         <input id="form-pertemuan" type="number" min="1" max="16" inputmode="numeric" placeholder="1 sampai 16">
       </div>
       <div class="field span-8">
         <label for="form-url">Link Google Drive</label>
-        <input id="form-url" type="url" required placeholder="https://drive.google.com/file/d/…">
-        <span class="hint">Pastikan akses link terbuka untuk mahasiswa.</span>
+        <input id="form-url" type="url" required aria-describedby="form-url-hint" placeholder="https://drive.google.com/file/d/…">
+        <span class="hint" id="form-url-hint">Pastikan akses link terbuka untuk mahasiswa.</span>
       </div>
       <div class="field span-4">
         <label for="form-tipe">Format dokumen</label>
@@ -554,10 +567,10 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
 
     <nav class="matkul-nav" id="matkul-nav" aria-label="Saring berdasarkan mata kuliah"></nav>
 
-    <div id="loading-state" aria-busy="true" aria-label="Memuat slide">
-      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(420px,60%);height:28px"></div></div>
-      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(340px,50%);height:28px"></div></div>
-      <div class="skeleton-row"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(480px,65%);height:28px"></div></div>
+    <div id="loading-state" role="status" aria-busy="true" aria-label="Memuat slide">
+      <div class="skeleton-row" aria-hidden="true"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(420px,60%);height:28px"></div></div>
+      <div class="skeleton-row" aria-hidden="true"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(340px,50%);height:28px"></div></div>
+      <div class="skeleton-row" aria-hidden="true"><div class="skeleton-bar" style="width:56px;height:56px"></div><div class="skeleton-bar" style="width:min(480px,65%);height:28px"></div></div>
     </div>
 
     <div class="state" id="error-state" hidden>
@@ -573,6 +586,7 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
     </div>
 
     <ol class="index-list" id="index-list"></ol>
+    <noscript><p class="result-count">Katalog membutuhkan JavaScript untuk memuat slide dari arsip. Aktifkan JavaScript, lalu muat ulang halaman.</p></noscript>
   </section>
 </main>
 
@@ -581,6 +595,7 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
     <p class="footer-word reveal" id="footer-word">PRESENTASI GAM</p>
     <div class="footer-line">
       <span>Arsip terbuka slide kuliah, tersusun per pertemuan.</span>
+      <button class="pause-motion" id="btn-pause-motion" type="button" aria-pressed="false">Jeda gerak</button>
       <a href="#katalog">Kembali ke katalog</a>
     </div>
   </div>
@@ -591,14 +606,14 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
     <div class="dialog-head">
       <div>
         <h2 id="login-title">Login admin</h2>
-        <p>Untuk pengajar dan asisten yang mengelola arsip.</p>
+        <p>Untuk admin yang mengelola arsip.</p>
       </div>
       <button class="btn btn-quiet" type="button" data-close-dialog>Tutup</button>
     </div>
     <form id="login-form">
       <div class="field">
         <label for="login-email">Email</label>
-        <input id="login-email" type="email" required autocomplete="email" placeholder="pengajar@kampus.ac.id">
+        <input id="login-email" type="email" required autocomplete="email" placeholder="email@contoh.ac.id">
       </div>
       <div class="field">
         <label for="login-password">Kata sandi</label>
@@ -620,7 +635,7 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
       <button class="btn btn-quiet" type="button" data-close-dialog>Tutup</button>
     </div>
     <form id="add-matkul-form" class="add-matkul">
-      <label class="visually-hidden" for="new-matkul-input">Nama mata kuliah baru</label>
+      <label for="new-matkul-input" style="font-weight:600;font-size:15px">Nama mata kuliah baru</label>
       <input id="new-matkul-input" type="text" placeholder="Nama mata kuliah baru" required>
       <button class="btn btn-primary" type="submit" style="width:auto">Tambah</button>
     </form>
@@ -631,6 +646,6 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=mobile1"></script>
+<script type="module" src="app.js?v=audit1"></script>
 </body>
 </html>

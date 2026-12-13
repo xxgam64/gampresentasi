@@ -28,6 +28,7 @@ const firebaseConfig = {
 };
 
 const $ = (id) => document.getElementById(id);
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const els = {
   btnLogin: $("btn-login"),
   btnLogout: $("btn-logout"),
@@ -122,7 +123,7 @@ function pertemuanNumber(item) {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/* ---------- Pertemuan rail ---------- */
+/* Pertemuan rail */
 function buildRail() {
   els.rail.replaceChildren();
   for (let n = 1; n <= 16; n += 1) {
@@ -167,14 +168,15 @@ els.btnClearPertemuan.addEventListener("click", () => {
   render();
 });
 
-/* ---------- Matkul filter ---------- */
+/* Matkul filter */
 function renderTicker() {
   const track = document.getElementById("ticker-track");
   if (!track) return;
   const items = allSubjects.length
     ? allSubjects.map((subject) => subject.name)
     : ["Arsip terbuka slide kuliah"];
-  const sequence = [...items, "Pertemuan 1 sampai 16", "Cari, saring, buka slide"];
+  const latest = allSlides.length ? `Terbaru: ${allSlides[0].judul}` : "Arsip terbuka";
+  const sequence = [...items, "Pertemuan 1 sampai 16", latest];
   track.replaceChildren();
   for (let copy = 0; copy < 2; copy += 1) {
     sequence.forEach((text) => {
@@ -189,6 +191,8 @@ function renderTicker() {
 }
 
 function renderMatkulNav() {
+  const hadFocus = els.matkulNav.contains(document.activeElement);
+  const focusedLabel = hadFocus ? document.activeElement.textContent.trim() : null;
   els.matkulNav.replaceChildren();
   const counts = new Map();
   allSlides.forEach((slide) => {
@@ -218,9 +222,15 @@ function renderMatkulNav() {
       makeButton(subject.name, subject.name, counts.get(subject.name) || 0),
     );
   });
+  if (hadFocus) {
+    const restore = [...els.matkulNav.querySelectorAll("button")].find(
+      (button) => button.textContent.trim() === focusedLabel,
+    );
+    if (restore) restore.focus();
+  }
 }
 
-/* ---------- Catalog rows ---------- */
+/* Catalog rows */
 function filteredSlides() {
   let result = [...allSlides];
   if (activeMatkul !== "all") {
@@ -293,6 +303,7 @@ function renderRow(item, index = 0) {
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
+    link.tabIndex = -1;
     link.textContent = item.judul || "Tanpa judul";
     title.appendChild(link);
   } else {
@@ -321,6 +332,7 @@ function renderRow(item, index = 0) {
     open.href = url;
     open.target = "_blank";
     open.rel = "noopener noreferrer";
+    open.setAttribute("aria-label", `Buka slide ${item.judul} (tab baru)`);
     open.textContent = "Buka slide";
     actions.appendChild(open);
   } else {
@@ -342,7 +354,7 @@ function activeFilterText() {
   return parts.join(", ");
 }
 
-function render() {
+function render(animateRows = true) {
   els.loading.hidden = true;
   els.error.hidden = !loadFailed;
   if (loadFailed) {
@@ -352,6 +364,7 @@ function render() {
     return;
   }
   const slides = filteredSlides();
+  els.list.classList.toggle("animate-rows", animateRows && !reducedMotionQuery.matches);
   els.list.replaceChildren(...slides.map((slide, i) => renderRow(slide, i)));
   els.empty.hidden = slides.length > 0;
   if (slides.length === 0) {
@@ -373,7 +386,7 @@ function countUp(element, target) {
     return;
   }
   const start = performance.now();
-  const duration = 700;
+  const duration = 450;
   const tick = (now) => {
     const progress = Math.min((now - start) / duration, 1);
     const eased = 1 - Math.pow(1 - progress, 3);
@@ -400,7 +413,7 @@ function renderStats() {
     : latest.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 }
 
-/* ---------- Data ---------- */
+/* Data */
 async function loadSubjects() {
   const snapshot = await getDocs(
     query(collection(db, "subjects"), orderBy("name", "asc")),
@@ -468,10 +481,12 @@ async function loadAll() {
 
 $("btn-retry").addEventListener("click", () => (db ? loadAll() : init()));
 
-/* ---------- Search, sort, clear ---------- */
+/* Search, sort, clear */
+let searchTimer = null;
 els.search.addEventListener("input", (event) => {
   searchQuery = event.target.value.trim();
-  render();
+  window.clearTimeout(searchTimer);
+  searchTimer = window.setTimeout(() => render(false), 150);
 });
 els.sort.addEventListener("change", render);
 $("btn-clear-filters").addEventListener("click", () => {
@@ -488,11 +503,11 @@ window.addEventListener("keydown", (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
     event.preventDefault();
     els.search.focus();
-    els.search.scrollIntoView({ behavior: "smooth", block: "center" });
+    els.search.scrollIntoView({ behavior: reducedMotionQuery.matches ? "auto" : "smooth", block: "center" });
   }
 });
 
-/* ---------- Auth ---------- */
+/* Auth */
 function watchAuth() {
   onAuthStateChanged(auth, (user) => {
     currentUser = user;
@@ -517,13 +532,13 @@ els.btnLogout.addEventListener("click", async () => {
 
 els.loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  els.loginSubmit.disabled = true;
-  els.loginSubmit.textContent = "Memeriksa akun…";
   els.loginError.textContent = "";
   if (!auth) {
     els.loginError.textContent = "Layanan login belum terhubung. Periksa koneksi, lalu muat ulang halaman.";
     return;
   }
+  els.loginSubmit.disabled = true;
+  els.loginSubmit.textContent = "Memeriksa akun…";
   try {
     await signInWithEmailAndPassword(auth, els.loginEmail.value, els.loginPassword.value);
     els.loginDialog.close();
@@ -538,7 +553,7 @@ els.loginForm.addEventListener("submit", async (event) => {
   }
 });
 
-/* ---------- Dialogs ---------- */
+/* Dialogs */
 document.querySelectorAll("[data-close-dialog]").forEach((button) => {
   button.addEventListener("click", () => button.closest("dialog").close());
 });
@@ -553,7 +568,7 @@ els.btnManageMatkul.addEventListener("click", () => {
   els.newMatkulInput.focus();
 });
 
-/* ---------- Matkul admin ---------- */
+/* Matkul admin */
 els.addMatkulForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const name = els.newMatkulInput.value.trim();
@@ -592,11 +607,11 @@ async function deleteSlide(item) {
   }
 }
 
-/* ---------- Upload ---------- */
+/* Upload */
 function setUploadOpen(open) {
   els.uploadPanel.hidden = !open;
   if (open) {
-    els.uploadPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    els.uploadPanel.scrollIntoView({ behavior: reducedMotionQuery.matches ? "auto" : "smooth", block: "start" });
     els.formMatkul.focus();
   }
 }
@@ -637,7 +652,7 @@ els.uploadForm.addEventListener("submit", async (event) => {
   }
 });
 
-/* ---------- Scroll reveal ---------- */
+/* Scroll reveal */
 const revealObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -654,8 +669,8 @@ window.setTimeout(() => {
   document.querySelectorAll(".reveal").forEach((el) => el.classList.add("inview"));
 }, 4000);
 
-/* ---------- Lively layer ---------- */
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Lively layer */
+const reducedMotion = reducedMotionQuery.matches;
 if (!reducedMotion) {
   const progress = document.getElementById("scroll-progress");
   const onScroll = () => {
@@ -680,7 +695,7 @@ if (!reducedMotion) {
 
   const railPanel = document.querySelector(".rail");
   window.setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || document.body.classList.contains("motion-paused")) return;
     railPanel.classList.remove("wave");
     void railPanel.offsetWidth;
     railPanel.classList.add("wave");
@@ -698,10 +713,11 @@ if (footerWord) {
     span.textContent = char === " " ? "\u00A0" : char;
     footerWord.appendChild(span);
   });
+  footerWord.setAttribute("role", "img");
   footerWord.setAttribute("aria-label", text);
 }
 
-/* ---------- Motion level 4 ---------- */
+/* Motion level 4 */
 if (!reducedMotion) {
   /* Floating outlined numerals in the opening */
   const floatNums = document.getElementById("float-nums");
@@ -738,9 +754,11 @@ if (!reducedMotion) {
   /* Trailing gold cursor ring, native cursor stays */
   const ring = document.getElementById("cursor-ring");
   let ringX = -100, ringY = -100, targetX = -100, targetY = -100;
+  let ringFrame = null;
   window.addEventListener("pointermove", (event) => {
     targetX = event.clientX;
     targetY = event.clientY;
+    if (!ringFrame) ringFrame = requestAnimationFrame(followRing);
     ring.classList.add("on");
     ring.classList.toggle(
       "hot",
@@ -752,9 +770,12 @@ if (!reducedMotion) {
     ringY += (targetY - ringY) * 0.16;
     ring.style.left = `${ringX}px`;
     ring.style.top = `${ringY}px`;
-    requestAnimationFrame(followRing);
+    if (Math.hypot(targetX - ringX, targetY - ringY) > 0.5) {
+      ringFrame = requestAnimationFrame(followRing);
+    } else {
+      ringFrame = null;
+    }
   };
-  requestAnimationFrame(followRing);
 
   /* Confetti bursts on pertemuan pick and slide open */
   const canvas = document.getElementById("confetti");
@@ -783,6 +804,7 @@ if (!reducedMotion) {
       });
     }
   };
+  let particlesRunning = false;
   const drawParticles = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     particles = particles.filter((pt) => pt.life > 0);
@@ -801,9 +823,12 @@ if (!reducedMotion) {
       ctx.fillRect(-pt.size / 2, -pt.size / 2, pt.size, pt.size * 0.62);
       ctx.restore();
     });
-    requestAnimationFrame(drawParticles);
+    if (particles.length) requestAnimationFrame(drawParticles);
+    else {
+      particlesRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
   };
-  requestAnimationFrame(drawParticles);
   document.addEventListener("click", (event) => {
     const railButton = event.target.closest(".rail-grid button");
     const openButton = event.target.closest(".slide-row .btn-primary");
@@ -811,6 +836,10 @@ if (!reducedMotion) {
     if (!target) return;
     const rect = target.getBoundingClientRect();
     burst(rect.left + rect.width / 2, rect.top + rect.height / 2, openButton ? 64 : 40);
+    if (!particlesRunning) {
+      particlesRunning = true;
+      requestAnimationFrame(drawParticles);
+    }
   });
 
   /* 3D tilt on the pertemuan rail */
@@ -827,15 +856,20 @@ if (!reducedMotion) {
   });
 
   /* Magnetic primary buttons */
+  let magneticFrame = null;
   document.addEventListener("pointermove", (event) => {
-    document.querySelectorAll(".btn-primary").forEach((button) => {
+    if (magneticFrame) return;
+    magneticFrame = requestAnimationFrame(() => {
+      magneticFrame = null;
+      document.querySelectorAll(".btn-primary").forEach((button) => {
       const rect = button.getBoundingClientRect();
       const dx = event.clientX - (rect.left + rect.width / 2);
       const dy = event.clientY - (rect.top + rect.height / 2);
       const distance = Math.hypot(dx, dy);
-      button.style.translate = distance < 110
-        ? `${dx * 0.14}px ${dy * 0.22}px`
-        : "";
+        button.style.translate = distance < 110
+          ? `${dx * 0.14}px ${dy * 0.22}px`
+          : "";
+      });
     });
   }, { passive: true });
 
@@ -850,7 +884,7 @@ if (!reducedMotion) {
     let charIndex = 0;
     let deleting = false;
     const step = () => {
-      if (document.activeElement === searchInput || searchInput.value) {
+      if (document.activeElement === searchInput || searchInput.value || document.body.classList.contains("motion-paused")) {
         typeTimer = window.setTimeout(step, 900);
         return;
       }
@@ -865,6 +899,10 @@ if (!reducedMotion) {
         deleting = false;
         exampleIndex += 1;
         delay = 350;
+        if (exampleIndex >= examples.length) {
+          searchInput.placeholder = `Contoh: ${examples[0]}`;
+          return;
+        }
       }
       typeTimer = window.setTimeout(step, delay);
     };
@@ -873,7 +911,34 @@ if (!reducedMotion) {
   window.setTimeout(startTypewriter, 1600);
 }
 
-/* ---------- Start ---------- */
+/* Curtain runs once per session, then leaves the DOM */
+const curtain = document.querySelector(".curtain");
+if (curtain) {
+  if (sessionStorage.getItem("gam-curtain-seen")) {
+    curtain.remove();
+  } else {
+    sessionStorage.setItem("gam-curtain-seen", "1");
+    window.setTimeout(() => curtain.remove(), 1400);
+  }
+}
+
+/* Pause toggle for ambient motion */
+const pauseButton = document.getElementById("btn-pause-motion");
+if (pauseButton) {
+  const applyPause = (paused) => {
+    document.body.classList.toggle("motion-paused", paused);
+    pauseButton.setAttribute("aria-pressed", String(paused));
+    pauseButton.textContent = paused ? "Lanjutkan gerak" : "Jeda gerak";
+    localStorage.setItem("gam-motion-paused", paused ? "1" : "0");
+  };
+  applyPause(localStorage.getItem("gam-motion-paused") === "1");
+  pauseButton.addEventListener("click", () =>
+    applyPause(!document.body.classList.contains("motion-paused")),
+  );
+}
+renderTicker();
+
+/* Start */
 async function init() {
   buildRail();
   syncRail();
