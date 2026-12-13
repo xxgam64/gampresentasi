@@ -168,6 +168,26 @@ els.btnClearPertemuan.addEventListener("click", () => {
 });
 
 /* ---------- Matkul filter ---------- */
+function renderTicker() {
+  const track = document.getElementById("ticker-track");
+  if (!track) return;
+  const items = allSubjects.length
+    ? allSubjects.map((subject) => subject.name)
+    : ["Arsip terbuka slide kuliah"];
+  const sequence = [...items, "Pertemuan 1 sampai 16", "Cari, saring, buka slide"];
+  track.replaceChildren();
+  for (let copy = 0; copy < 2; copy += 1) {
+    sequence.forEach((text) => {
+      const span = document.createElement("span");
+      span.textContent = text;
+      const dot = document.createElement("b");
+      dot.textContent = " ·";
+      span.appendChild(dot);
+      track.appendChild(span);
+    });
+  }
+}
+
 function renderMatkulNav() {
   els.matkulNav.replaceChildren();
   const counts = new Map();
@@ -439,6 +459,7 @@ async function loadAll() {
         "Arsip menolak akses baca publik, jadi materi tidak bisa ditampilkan. Materinya tidak hilang. Admin perlu membuka izin baca di aturan keamanan Firestore.";
     }
   }
+  renderTicker();
   renderMatkulNav();
   renderStats();
   render();
@@ -628,6 +649,56 @@ const revealObserver = new IntersectionObserver(
   { threshold: 0.25 },
 );
 document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+window.setTimeout(() => {
+  document.querySelectorAll(".reveal").forEach((el) => el.classList.add("inview"));
+}, 4000);
+
+/* ---------- Lively layer ---------- */
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reducedMotion) {
+  const progress = document.getElementById("scroll-progress");
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? window.scrollY / max : 0;
+    progress.style.transform = `scaleX(${ratio})`;
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  const opening = document.querySelector(".opening");
+  const ghost = document.getElementById("ghost-number");
+  opening.addEventListener("pointermove", (event) => {
+    const rect = opening.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    ghost.style.translate = `${x * -36}px ${y * -24}px`;
+  });
+  opening.addEventListener("pointerleave", () => {
+    ghost.style.translate = "0px 0px";
+  });
+
+  const railPanel = document.querySelector(".rail");
+  window.setInterval(() => {
+    if (document.hidden) return;
+    railPanel.classList.remove("wave");
+    void railPanel.offsetWidth;
+    railPanel.classList.add("wave");
+  }, 7000);
+}
+
+const footerWord = document.getElementById("footer-word");
+if (footerWord) {
+  const text = footerWord.textContent;
+  footerWord.replaceChildren();
+  [...text].forEach((char, i) => {
+    const span = document.createElement("span");
+    span.className = "letter";
+    span.style.setProperty("--i", String(i));
+    span.textContent = char === " " ? "\u00A0" : char;
+    footerWord.appendChild(span);
+  });
+  footerWord.setAttribute("aria-label", text);
+}
 
 /* ---------- Start ---------- */
 async function init() {
