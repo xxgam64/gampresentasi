@@ -370,19 +370,61 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
   .upload{padding:24px 20px}
 }
 @media (max-width:640px){
-  :root{--page:calc(100% - 32px)}
-  .masthead-in{align-items:start}
-  .wordmark strong{font-size:24px}
-  .admin-actions .btn{padding:10px 12px}
-  .slide-row{grid-template-columns:64px minmax(0,1fr);gap:18px;padding:22px 4px}
-  .call-number b{font-size:40px}
-  .slide-title{font-size:23px}
-  .slide-actions{grid-column:2;justify-content:flex-start}
-  .rail{padding:22px 18px}
-  .catalog-head h2{font-size:32px}
-  .archive-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .fact b{font-size:26px}
+  :root{--page:calc(100% - 40px)}
+  /* Masthead stacks: wordmark one line, admin actions one clean row */
+  .masthead-in{flex-direction:column;align-items:stretch;gap:14px;padding:16px 0 14px}
+  .wordmark strong{font-size:clamp(26px,7.6vw,32px);white-space:nowrap;letter-spacing:0}
+  .wordmark span{font-size:14px;white-space:nowrap}
+  .admin-actions{display:flex;flex-wrap:nowrap;gap:8px;justify-content:stretch}
+  .admin-actions .btn{flex:1 1 0;min-width:0;min-height:48px;padding:10px 6px;font-size:15px;white-space:nowrap}
+  /* Opening: calm scale, decoration kept off the text */
+  .opening{gap:28px;padding:34px 0 30px;overflow:hidden}
+  .ghost-number{font-size:190px;right:-8%;top:-6px;opacity:.45}
+  .float-nums{display:none}
+  h1{font-size:clamp(42px,12vw,56px);line-height:1.04}
+  .lede{font-size:17px;line-height:1.55;margin-top:18px}
+  .search-block{margin-top:26px}
+  .search-field input{height:54px;font-size:16px}
   .search-field kbd{display:none}
+  .archive-facts{display:grid;grid-template-columns:.95fr 1fr 1.3fr;gap:12px;margin-top:26px}
+  .fact b{font-size:26px;white-space:nowrap}
+  .fact:last-child b{font-size:21px;line-height:1.25}
+  .fact span{font-size:12.5px;line-height:1.35;white-space:nowrap}
+  /* Rail */
+  .rail{padding:22px 18px}
+  .rail h2{font-size:26px}
+  .rail p{font-size:14px}
+  .rail-grid button{min-height:48px;font-size:20px}
+  /* Ticker and catalog */
+  .ticker{padding:10px 0}
+  .ticker-track span{font-size:18px;padding:0 12px}
+  .catalog-head{flex-direction:column;align-items:stretch;gap:14px}
+  .catalog-head h2{font-size:32px}
+  .sort-field{justify-content:space-between}
+  .sort-field select{flex:1;height:48px;font-size:16px}
+  .matkul-nav{gap:2px 20px;padding-top:12px}
+  .slide-row{grid-template-columns:56px minmax(0,1fr);gap:16px;padding:20px 2px}
+  .call-number b{font-size:38px}
+  .call-number span{font-size:12px}
+  .slide-title{font-size:21px;line-height:1.25}
+  .slide-meta{font-size:14px}
+  .slide-actions{grid-column:1/-1;justify-content:stretch}
+  .slide-actions .btn-primary{flex:1;min-height:48px}
+  .state{padding:40px 0 48px}
+  .state h3{font-size:28px}
+  /* Upload, dialogs, footer, toast */
+  .upload{padding:22px 18px;margin-bottom:32px}
+  .upload h2{font-size:26px}
+  .form-actions .btn{flex:1;min-height:48px}
+  .dialog-in{padding:22px}
+  .dialog-head h2{font-size:27px}
+  .add-matkul{flex-direction:column}
+  .add-matkul .btn{min-height:48px}
+  footer{margin-top:56px;padding:40px 0 32px}
+  .footer-word{font-size:clamp(34px,10.5vw,44px);white-space:nowrap}
+  .footer-line{flex-direction:column;gap:8px;margin-top:20px}
+  .toast{left:16px;right:16px;bottom:16px;text-align:center}
+  .curtain span{font-size:clamp(26px,8vw,34px);white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -589,6 +631,6 @@ h1 .ch:hover{animation:letter-jump .5s cubic-bezier(.22,1,.36,1)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="app.js?v=motion4"></script>
+<script type="module" src="app.js?v=mobile1"></script>
 </body>
 </html>

@@ -844,7 +844,7 @@ if (!reducedMotion) {
   let typeTimer = null;
   const startTypewriter = () => {
     const examples = allSlides.length
-      ? allSlides.map((slide) => slide.judul.slice(0, 42))
+      ? allSlides.map((slide) => slide.judul.slice(0, window.innerWidth < 640 ? 26 : 42))
       : ["graph traversal", "normalisasi basis data", "routing dasar"];
     let exampleIndex = 0;
     let charIndex = 0;
