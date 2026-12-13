@@ -234,6 +234,61 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 }
 .toast.show{transform:none;opacity:1}
 
+
+/* Motion: lively, purposeful. Entrance explains hierarchy, row stagger
+   explains a filter change, the ghost numeral carries the call-number idea.
+   Transform and opacity only. Reduced motion turns all of it off below. */
+@keyframes rise-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes row-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rail-pop{0%{opacity:0;transform:scale(.82)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes ghost-drift{from{transform:translateY(10px) rotate(-2deg)}to{transform:translateY(-14px) rotate(1deg)}}
+@keyframes rule-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes wordmark-in{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+
+.opening{position:relative;isolation:isolate}
+.ghost-number{
+  position:absolute;z-index:-1;right:34%;top:-46px;pointer-events:none;user-select:none;
+  font-family:var(--font-display);font-weight:600;font-size:clamp(220px,30vw,430px);line-height:1;
+  color:transparent;-webkit-text-stroke:2px rgba(122,94,20,.15);
+  animation:ghost-drift 11s ease-in-out infinite alternate;
+  transition:opacity .3s ease;
+}
+.ghost-number.swap{opacity:0}
+.masthead-in{animation:rise-in .55s cubic-bezier(.22,1,.36,1) both}
+.opening h1{animation:rise-in .7s cubic-bezier(.22,1,.36,1) .08s both}
+.opening .lede{animation:rise-in .7s cubic-bezier(.22,1,.36,1) .18s both}
+.search-block{animation:rise-in .7s cubic-bezier(.22,1,.36,1) .28s both}
+.archive-facts{animation:rise-in .7s cubic-bezier(.22,1,.36,1) .38s both}
+.rail{animation:rise-in .7s cubic-bezier(.22,1,.36,1) .22s both}
+.rail-grid button{animation:rail-pop .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*35ms)}
+.rail-grid button:hover{transform:translateY(-2px)}
+.rail-grid button[aria-pressed="true"]{transform:scale(1.05)}
+.search-field{transition:transform .2s ease,box-shadow .2s ease}
+.search-field:focus-within{transform:translateY(-2px);box-shadow:6px 6px 0 var(--gold)} /* taste-skill-ignore: focus state only, flat offset, not at rest */
+.catalog-head{position:relative}
+.catalog-head::after{
+  content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:var(--gold);
+  transform-origin:left;animation:rule-draw 1s cubic-bezier(.22,1,.36,1) .3s both;
+}
+.slide-row{animation:row-in .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(min(var(--i,0),10)*55ms)}
+.slide-row .call-number b{transition:transform .25s cubic-bezier(.22,1,.36,1),color .25s ease}
+.slide-row:hover .call-number b{transform:translateX(6px) scale(1.06);color:var(--gold-ink)}
+.slide-row .btn-primary{transition:background-color .16s ease,transform .2s cubic-bezier(.22,1,.36,1)}
+.slide-row:hover .btn-primary{transform:translateX(4px)}
+.matkul-nav button{transition:color .16s ease,border-color .25s ease,transform .16s ease}
+.matkul-nav button:hover{transform:translateY(-2px)}
+.btn{transition:background-color .16s ease,color .16s ease,transform .18s cubic-bezier(.22,1,.36,1)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+dialog[open]{animation:dialog-in .32s cubic-bezier(.22,1,.36,1) both}
+dialog[open]::backdrop{animation:rise-in .25s ease both}
+.upload:not([hidden]){animation:rise-in .45s cubic-bezier(.22,1,.36,1) both}
+.reveal{opacity:0}
+.reveal.inview{animation:wordmark-in .8s cubic-bezier(.22,1,.36,1) both}
+.fact b{display:inline-block}
+@media (max-width:900px){.ghost-number{right:-4%;top:-30px;opacity:.7}}
+
 @media (max-width:900px){
   .opening{grid-template-columns:minmax(0,1fr);gap:36px;padding:40px 0 36px}
   .span-4,.span-5,.span-3,.span-8{grid-column:1/-1}
@@ -257,6 +312,8 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none !important;transition:none !important}
+  .reveal{opacity:1}
+  .ghost-number{display:none}
 }
 </style>
 </head>
@@ -280,6 +337,7 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 
 <main class="wrap">
   <section class="opening" aria-labelledby="judul-utama">
+    <span class="ghost-number" id="ghost-number" aria-hidden="true">16</span>
     <div>
       <h1 id="judul-utama">Slide kuliah, per pertemuan.</h1>
       <p class="lede">Semua materi presentasi tersusun seperti daftar isi. Cari topiknya, saring mata kuliahnya, atau lompat langsung ke nomor pertemuan yang kamu butuhkan.</p>
@@ -392,7 +450,7 @@ dialog::backdrop{background:rgba(28,26,23,.62)}
 
 <footer>
   <div class="wrap">
-    <p class="footer-word">PRESENTASI GAM</p>
+    <p class="footer-word reveal" id="footer-word">PRESENTASI GAM</p>
     <div class="footer-line">
       <span>Arsip terbuka slide kuliah, tersusun per pertemuan.</span>
       <a href="#katalog">Kembali ke katalog</a>

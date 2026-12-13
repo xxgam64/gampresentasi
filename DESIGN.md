@@ -41,5 +41,9 @@ Tone: editorial.
 
 ## Dials
 
-ENERGY 2, RHYTHM 2, MOTION 1. An archive should feel calm and exact.
-The one live device is the pertemuan rail, 1 to 16, filtering real data.
+ENERGY 2, RHYTHM 2, MOTION 2. Lively but purposeful: staggered entrances,
+catalog rows arriving in sequence on filter, count-up stats, a ghost
+call-number behind the opening that follows the pertemuan selection,
+and hover and dialog movement. Transform and opacity only, all of it
+off under prefers-reduced-motion. The live device is the pertemuan
+rail, 1 to 16, filtering real data.

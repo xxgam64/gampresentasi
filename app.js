@@ -131,6 +131,7 @@ function buildRail() {
     button.textContent = String(n);
     button.setAttribute("aria-pressed", String(activePertemuan === n));
     button.setAttribute("aria-label", `Saring pertemuan ${n}`);
+    button.style.setProperty("--i", String(n - 1));
     button.addEventListener("click", () => {
       activePertemuan = activePertemuan === n ? null : n;
       syncRail();
@@ -140,7 +141,20 @@ function buildRail() {
   }
 }
 
+function syncGhost() {
+  const ghost = document.getElementById("ghost-number");
+  if (!ghost) return;
+  const next = activePertemuan === null ? "16" : String(activePertemuan);
+  if (ghost.textContent === next) return;
+  ghost.classList.add("swap");
+  window.setTimeout(() => {
+    ghost.textContent = next;
+    ghost.classList.remove("swap");
+  }, 180);
+}
+
 function syncRail() {
+  syncGhost();
   [...els.rail.children].forEach((button, index) => {
     button.setAttribute("aria-pressed", String(activePertemuan === index + 1));
   });
@@ -231,9 +245,10 @@ function trashIcon() {
   return svg;
 }
 
-function renderRow(item) {
+function renderRow(item, index = 0) {
   const row = document.createElement("li");
   row.className = "slide-row";
+  row.style.setProperty("--i", String(index));
 
   const call = document.createElement("div");
   call.className = "call-number";
@@ -317,7 +332,7 @@ function render() {
     return;
   }
   const slides = filteredSlides();
-  els.list.replaceChildren(...slides.map(renderRow));
+  els.list.replaceChildren(...slides.map((slide, i) => renderRow(slide, i)));
   els.empty.hidden = slides.length > 0;
   if (slides.length === 0) {
     els.emptyMessage.textContent =
@@ -331,9 +346,31 @@ function render() {
     : `${slides.length} slide di katalog.`;
 }
 
+function countUp(element, target) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || target === 0) {
+    element.textContent = String(target);
+    return;
+  }
+  const start = performance.now();
+  const duration = 700;
+  const tick = (now) => {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    element.textContent = String(Math.round(target * eased));
+    if (progress < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function renderStats() {
-  els.statSlide.textContent = loadFailed ? "–" : String(allSlides.length);
-  els.statMatkul.textContent = loadFailed ? "–" : String(allSubjects.length);
+  if (loadFailed) {
+    els.statSlide.textContent = "–";
+    els.statMatkul.textContent = "–";
+  } else {
+    countUp(els.statSlide, allSlides.length);
+    countUp(els.statMatkul, allSubjects.length);
+  }
   const latest = allSlides
     .map(slideDate)
     .filter(Boolean)
@@ -577,6 +614,20 @@ els.uploadForm.addEventListener("submit", async (event) => {
     els.formSubmit.textContent = "Publikasikan slide";
   }
 });
+
+/* ---------- Scroll reveal ---------- */
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("inview");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.25 },
+);
+document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
 /* ---------- Start ---------- */
 async function init() {
